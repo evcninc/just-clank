@@ -74,6 +74,58 @@ nav a.active{color:#fff;font-weight:800;border-bottom:2px solid #a78bfa;padding-
 .tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:56px}@media(max-width:760px){.tiles{grid-template-columns:repeat(2,1fr)}}
 .tile{background:#150b30;border:1px solid #2f1d5e;border-radius:16px;padding:20px;text-decoration:none;color:#fff}.tile b{display:block;font-size:18px;margin-bottom:6px}.tile span{color:#a794e0;font-size:14px;line-height:1.5}
 @media(max-width:760px){header{flex-wrap:wrap}nav{order:3;width:100%;margin-left:0;overflow-x:auto;padding-bottom:6px;gap:16px}nav a:not(.cta){display:block;white-space:nowrap}nav .cta{white-space:nowrap}}
+
+/* Professional polish (structure unchanged) */
+:root{--bg:#08040f;--panel:#120a26;--panel2:#170e33;--line:#2c1c55;--line2:#4a2f8c;--text:#f4f0ff;--muted:#b7a8e3;--muted2:#8f7fc2;--violet:#7c3aed;--violet2:#9d6bff;--amber:#f5a623}
+body{background:radial-gradient(900px 480px at 85% -10%,#3b1478 0%,transparent 60%),radial-gradient(700px 420px at -10% 20%,#241055 0%,transparent 55%),var(--bg);color:var(--text);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+::selection{background:#7c3aed;color:#fff}
+header{padding:12px 26px;background:rgba(8,4,15,.82);border-bottom:1px solid rgba(124,58,237,.22);box-shadow:0 10px 34px rgba(0,0,0,.35)}
+header img{width:42px;height:42px;border-radius:11px;box-shadow:0 0 0 1px rgba(255,255,255,.14),0 8px 20px rgba(124,58,237,.35)}
+header b{letter-spacing:-.02em}.tag{color:var(--muted2);letter-spacing:.02em}
+nav{gap:20px}nav a{font-size:14.5px;font-weight:550;color:#cfc2f5;transition:color .18s}nav a:hover{color:#fff}
+nav a.active{border-bottom-color:var(--violet2)}
+nav .cta{background:linear-gradient(135deg,#8b4cf5,#6d28d9);box-shadow:0 8px 22px rgba(124,58,237,.4);transition:transform .18s,box-shadow .18s}
+nav .cta:hover{transform:translateY(-1px);box-shadow:0 12px 28px rgba(124,58,237,.5)}
+main{max-width:1120px}
+.hero{padding:72px 0 48px;gap:44px}
+.pill{background:rgba(124,58,237,.12);border-color:rgba(157,107,255,.45);font-weight:600;letter-spacing:.03em}
+h1{letter-spacing:-.035em;font-weight:850}h1 span{background:linear-gradient(92deg,#c4a6ff,#8b4cf5 60%,#6d28d9);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{color:var(--muted);max-width:34rem}
+.btn{background:linear-gradient(135deg,#8b4cf5,#6d28d9);box-shadow:0 10px 26px rgba(124,58,237,.38);transition:transform .18s,box-shadow .18s,border-color .18s}
+.btn:hover{transform:translateY(-2px);box-shadow:0 16px 34px rgba(124,58,237,.48)}
+.btn.ghost{background:rgba(23,14,51,.72);border-color:var(--line2);box-shadow:none}.btn.ghost:hover{border-color:var(--violet2)}
+.hero-logo{border-radius:30px;padding:16px;box-shadow:0 34px 90px rgba(76,29,149,.55),0 0 0 1px rgba(255,255,255,.16)}
+.stat,.step,.tile,.mkt{background:linear-gradient(165deg,var(--panel2),var(--panel));border-color:var(--line);box-shadow:0 14px 34px rgba(0,0,0,.28)}
+.stat{padding:18px}.stat b{letter-spacing:-.02em}.stat span{color:var(--muted2);text-transform:uppercase;letter-spacing:.08em;font-size:11.5px;font-weight:650}
+.tile{transition:transform .18s,border-color .18s,box-shadow .18s}.tile:hover{transform:translateY(-3px);border-color:var(--line2);box-shadow:0 20px 42px rgba(0,0,0,.36)}
+h2{letter-spacing:-.025em;font-weight:800}.lead{color:var(--muted)}
+.step{padding:24px;transition:transform .18s,border-color .18s}.step:hover{transform:translateY(-2px);border-color:var(--line2)}
+.step h3{margin:10px 0 8px;letter-spacing:-.01em}.step p{color:var(--muted)}
+#bot{background:linear-gradient(170deg,#150b31,#0e0622);border-color:#3d2478;border-radius:26px;padding:26px;box-shadow:0 30px 80px rgba(0,0,0,.42),inset 0 1px 0 rgba(255,255,255,.05)}
+.bot-head{padding-bottom:16px;border-bottom:1px solid rgba(124,58,237,.2)}
+#chat{scrollbar-width:thin;scrollbar-color:#4a2f8c transparent}
+.msg{box-shadow:0 8px 22px rgba(0,0,0,.22)}
+.bot{background:#1c0f40}.me{background:linear-gradient(135deg,#8b4cf5,#6d28d9)}
+.card{background:#0a0518;border-color:var(--line2);box-shadow:inset 0 1px 0 rgba(255,255,255,.04)}
+input{background:#0a0518;border-color:#3d2478;transition:border-color .18s,box-shadow .18s}
+input:focus{outline:none;border-color:var(--violet2);box-shadow:0 0 0 3px rgba(124,58,237,.28)}
+input::placeholder{color:#7766ab}
+button{background:linear-gradient(135deg,#8b4cf5,#6d28d9);transition:transform .15s,filter .15s,opacity .15s}
+button:hover:not(:disabled){filter:brightness(1.1);transform:translateY(-1px)}
+button:focus-visible,a:focus-visible{outline:2px solid var(--violet2);outline-offset:2px}
+.examples button{background:rgba(28,15,64,.85);border-color:#3d2478}
+.upload{background:rgba(10,5,24,.72);border-color:#3d2478;transition:border-color .18s,background .18s}
+.upload:hover{border-color:var(--line2)}
+.hint{color:var(--muted2)}
+.token-soon{background:linear-gradient(135deg,#22104c,#120826 62%);border-color:rgba(157,107,255,.65);box-shadow:0 26px 70px rgba(76,29,149,.42)}
+.token-soon img{box-shadow:0 16px 38px rgba(0,0,0,.4)}
+.soon-badge{background:linear-gradient(135deg,#fbbf24,#f59e0b);box-shadow:0 8px 20px rgba(245,158,11,.35)}
+.mkt{transition:transform .18s,border-color .18s}.mkt:hover{transform:translateY(-3px);border-color:var(--line2)}
+.mkt .trade{background:linear-gradient(135deg,#8b4cf5,#6d28d9);transition:filter .15s}.mkt .trade:hover{background:linear-gradient(135deg,#8b4cf5,#6d28d9);filter:brightness(1.12)}
+.market-empty{background:rgba(18,8,38,.7)}
+footer{margin-top:20px;background:rgba(8,4,15,.6);border-top-color:rgba(124,58,237,.2);font-size:14px}
+footer a{font-weight:650;text-decoration:none}footer a:hover{text-decoration:underline}
+@media(max-width:760px){header{padding:12px 16px}.hero{padding:44px 0 34px}#bot{padding:18px;border-radius:20px}nav{gap:16px}}
 </style></head><body>
 <header><img src="assets/logo.png" alt="Just Clank logo"><div><b>Just Clank</b><div class="tag">$JCLANK · powered by Clanker on Base</div></div>
 <nav><a href="#home" data-nav="home">Home</a><a href="#token" data-nav="token">$JCLANK</a><a href="#market" data-nav="market">Market</a><a href="#about" data-nav="about">About</a><a href="#how" data-nav="how">How it works</a><a href="#bot" data-nav="bot">Bot</a><a href="#guide" data-nav="guide">Guide</a><a href="#faq" data-nav="faq">FAQ</a><a href="https://x.com/justclankbot" target="_blank" rel="noopener">X @justclankbot</a><a class="cta" href="#bot">Launch a token</a></nav></header>
