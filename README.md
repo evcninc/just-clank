@@ -74,3 +74,12 @@ type `Launch Moon Cat $MOON tax 2%`, confirm, done.
 
 Safety: limit 2 launches/day per X username + 5/hour/IP (best-effort), strict input validation, no dev buy,
 no user keys ever requested. Keep the relayer balance low and rotate if leaked.
+
+## Market / launch history
+Every successful launch is recorded in Upstash KV (`justclank:launches`,
+capped at 200) and shown in the **Market** section on the homepage,
+newest first — logo, name, ticker, launcher X handle, tax, contract
+address, and a **Trade on Clanker** button per token
+(`https://clanker.world/clanker/<token>`). Read API: `GET /api/market`.
+Recording failures never fail a launch. Auto-post to X is off unless
+`X_AUTOPOST_ENABLED=true` (X API posting is pay-per-use).
