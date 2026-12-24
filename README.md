@@ -11,7 +11,13 @@ type `Launch Moon Cat $MOON tax 2%`, confirm, done.
 - Backend relayer: `api/launch.js` (Vercel serverless, `clanker-sdk/v5` + viem;
   validates the uploaded logo server-side and pins it to IPFS via Pinata at
   live launch, then passes `image: ipfs://…` to Clanker)
-- Creator = the user's own wallet. The relayer only pays gas.
+- No wallet connect: the user pastes only their **X username**. The backend
+  resolves the Clanker wallet linked to that X account (official
+  `POST /api/x-wallet` when `CLANKER_USER_AUTH_TOKEN` is set; otherwise the
+  public `search-creator` history) and that wallet becomes creator.
+  **Limit: 2 launches/day per X username** (UTC, best-effort per instance;
+  back with KV/Upstash for a hard cross-instance cap) + 5/hour/IP.
+  The relayer only pays gas.
 - **Automatic fee split on every launch:** of the creator share (tax left
   after Clanker's protocol fee), **80% to the creator wallet, 20% to the
   Just Clank platform wallet `0xe748b77baf396fbda20816de8bf9b303baad6630`**
@@ -30,7 +36,11 @@ type `Launch Moon Cat $MOON tax 2%`, confirm, done.
      stopped rather than going live without the logo; launches without a
      logo still work.
    - `BASE_RPC_URL` (optional)
+   - `CLANKER_USER_AUTH_TOKEN` (optional but recommended) — Privy/Farcaster
+     user token so the backend can resolve/create a Clanker wallet for any
+     X handle via `POST /api/x-wallet`. Without it, only handles that
+     already launched a token can be resolved publicly.
 4. Redeploy. Without those env vars the bot runs simulate-only and broadcasts nothing.
 
-Safety: rate limit 5/hour/IP (best-effort), strict input validation, no dev buy,
+Safety: limit 2 launches/day per X username + 5/hour/IP (best-effort), strict input validation, no dev buy,
 no user keys ever requested. Keep the relayer balance low and rotate if leaked.
