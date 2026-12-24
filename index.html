@@ -127,6 +127,11 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--violet2);outline-of
 footer{margin-top:20px;background:rgba(8,4,15,.6);border-top-color:rgba(124,58,237,.2);font-size:14px}
 footer a{font-weight:650;text-decoration:none}footer a:hover{text-decoration:underline}
 @media(max-width:760px){header{padding:12px 16px}.hero{padding:44px 0 34px}#bot{padding:18px;border-radius:20px}nav{gap:16px}}
+.taxpick{display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:#0d0620;border:1px solid #4c2d8f;border-radius:12px;padding:10px 12px}
+.taxpick b{color:#b8a6ea;font-size:14px;margin-right:2px}
+.taxpick button{background:#1d0f42;border:1px solid #4c2d8f;padding:9px 13px;font-weight:700}
+.taxpick button.sel{background:linear-gradient(135deg,#8b4cf5,#6d28d9);border-color:#a78bfa;box-shadow:0 6px 18px rgba(124,58,237,.45)}
+.taxpick span{color:#8d7cc4;font-size:12px}
 </style></head><body>
 <header><img src="assets/logo.png" alt="Just Clank logo"><div><b>Just Clank</b><div class="tag">$JCLANK · powered by Clanker on Base</div></div>
 <nav><a href="#home" data-nav="home">Home</a><a href="#token" data-nav="token">$JCLANK</a><a href="#market" data-nav="market">Market</a><a href="#about" data-nav="about">About</a><a href="#how" data-nav="how">How it works</a><a href="#bot" data-nav="bot">Bot</a><a href="#guide" data-nav="guide">Guide</a><a href="#faq" data-nav="faq">FAQ</a><a href="https://x.com/justclankbot" target="_blank" rel="noopener">X @justclankbot</a><a class="cta" href="#bot">Launch a token</a></nav></header>
@@ -188,7 +193,8 @@ Paste your X username below — no wallet connect here. ⚠️ Your X must be co
 <div class="examples"><button data-ex="Launch Moon Cat $MOON">Moon Cat $MOON</button><button data-ex="Launch Rocket Frog $RFROG tax 3%">Rocket Frog $RFROG · 3%</button></div>
 <form id="f"><input id="xuser" placeholder="Your X username (e.g. @yourhandle) — creator wallet auto-found" autocomplete="off">
 <div class="upload" id="drop"><label for="logo">🖼 Upload token logo</label><input id="logo" type="file" accept="image/png,image/jpeg,image/webp,image/gif" hidden><img id="logoPrev" alt="Token logo preview"><div class="meta" id="logoMeta">Optional — PNG, JPG, WebP or GIF.<br>Auto-resized to 500×500 · or paste / drop the image here</div><button type="button" id="logoClear">Remove</button></div>
-<div class="line"><input id="prompt" placeholder="Launch Moon Cat $MOON tax 2%" autocomplete="off"><button>Send</button></div>
+<div class="taxpick" id="taxpick"><b>Tax</b><button type="button" data-tax="1" class="sel">1%</button><button type="button" data-tax="2" class="">2%</button><button type="button" data-tax="3" class="">3%</button><button type="button" data-tax="4" class="">4%</button><button type="button" data-tax="5" class="">5%</button><button type="button" data-tax="6" class="">6%</button><button type="button" data-tax="7" class="">7%</button><button type="button" data-tax="8" class="">8%</button><button type="button" data-tax="9" class="">9%</button><button type="button" data-tax="10" class="">10%</button><span>buy / sell · just click</span></div>
+<div class="line"><input id="prompt" placeholder="Launch Moon Cat $MOON" autocomplete="off"><button>Send</button></div>
 <div class="hint">No wallet connect here — but your X must be connected to Clanker first at clanker.world. Limit 2 launches/day per X username. Never paste a private key or seed phrase.</div></form>
 </section>
 
@@ -254,10 +260,12 @@ document.getElementById('f').addEventListener('paste',e=>{const f=[...(e.clipboa
 function parse(t){let tax=1,s=t;const tp=[/\b(?:tax|fee)\s*[:=]?\s*([0-9]+(?:\.[0-9]+)?)\s*(?:%|percent\b)?/i,/([0-9]+(?:\.[0-9]+)?)\s*%\s*(?:tax|fee)\b/i];for(const re of tp){const m=s.match(re);if(m){tax=parseFloat(m[1]);s=s.replace(re,' ');break}}
 const sm=s.match(/\$([A-Za-z0-9]{2,10})/);let name=s.replace(/^\s*(launch|create|deploy|make)\b\s*/i,'').replace(/\$[A-Za-z0-9]+/,'').replace(/\s+/g,' ').replace(/^[\s,;:\-\u2013\u2014]+|[\s,;:\-\u2013\u2014]+$/g,'').trim();
 const symbol=sm?sm[1].toUpperCase():name.replace(/[^A-Za-z0-9]/g,'').slice(0,10).toUpperCase();return{name,symbol,tax}}
-let pending=null;
+let pending=null,selectedTax=1,taxTouched=false;
+function setTax(v,touched){selectedTax=v;if(touched)taxTouched=true;document.querySelectorAll('#taxpick button').forEach(b=>b.classList.toggle('sel',+b.dataset.tax===v))}
+document.querySelectorAll('#taxpick button').forEach(b=>b.onclick=()=>setTax(+b.dataset.tax,true));
 document.querySelectorAll('[data-ex]').forEach(b=>b.onclick=()=>{promptEl.value=b.dataset.ex;promptEl.focus()});
 document.getElementById('f').onsubmit=e=>{e.preventDefault();const t=promptEl.value.trim();if(!t)return;add(esc(t),'me');promptEl.value='';
-const p=parse(t);if(!p.name||!p.symbol)return add('Give me a name and ticker, e.g. <b>Launch Moon Cat $MOON</b>','bot');
+const p=parse(t);if(taxTouched)p.tax=selectedTax;else if(Number.isInteger(p.tax)&&p.tax>=1&&p.tax<=10)setTax(p.tax,false);if(!p.name||!p.symbol)return add('Give me a name and ticker, e.g. <b>Launch Moon Cat $MOON</b>','bot');
 if(p.tax<1||p.tax>10)return add('Tax must be between 1% and 10%.','bot');
 pending={...p,...(logoDataUrl?{imageBase64:logoDataUrl}:{})};
 const logoRow=logoDataUrl?`<div class="row"><span>Logo</span><span class="card-logo"><img src="${logoDataUrl}" alt="Token logo">${esc(logoName||'Uploaded logo')}</span></div>`
