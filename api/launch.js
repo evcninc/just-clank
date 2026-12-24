@@ -13,7 +13,7 @@
 //                        live launch (Clanker takes an ipfs:// image URL).
 //                        Without it, a launch WITH a logo is stopped rather
 //                        than silently going live without the logo.
-import { createPublicClient, createWalletClient, http, isAddress } from 'viem';
+import { createPublicClient, createWalletClient, fallback, http, isAddress } from 'viem';
 import { base } from 'viem/chains';
 import { privateKeyToAccount } from 'viem/accounts';
 import { Clanker } from 'clanker-sdk/v5';
@@ -23,6 +23,56 @@ import { Clanker } from 'clanker-sdk/v5';
 // and 20% to the Just Clank platform wallet via Clanker's integrator share.
 const PLATFORM_WALLET = '0xe748b77baf396fbda20816de8bf9b303baad6630';
 const PLATFORM_FEE_SHARE = 20; // percent of creator share; creator keeps 80%
+
+// Base RPC: the default public endpoint (mainnet.base.org) is load-balanced
+// across nodes that can lag each other, which intermittently fails a launch
+// with "Requested resource not found. block not found: 0x…" when the SDK
+// reads a just-seen block from a node that has not caught up. Use several
+// independent endpoints with fallback + retries so one lagging node cannot
+// kill a launch. BASE_RPC_URL (if set) stays first.
+function baseTransport() {
+  const urls = [
+    process.env.BASE_RPC_URL,
+    'https://base-rpc.publicnode.com',
+    'https://base.llamarpc.com',
+    'https://mainnet.base.org',
+  ].filter((u, i, a) => u && a.indexOf(u) === i);
+  return fallback(
+    urls.map(url => http(url, { batch: false, retryCount: 3, retryDelay: 800, timeout: 20_000 })),
+    { rank: false, retryCount: 2, retryDelay: 800 },
+  );
+}
+
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+// Transient RPC-node-lag errors: safe to retry, nothing was broadcast.
+function isTransientRpcError(e) {
+  const m = String(e?.message || e || '').toLowerCase();
+  return m.includes('block not found') || m.includes('requested resource not found')
+    || m.includes('header not found') || m.includes('unknown block')
+    || m.includes('missing trie node') || m.includes('timeout')
+    || m.includes('fetch failed') || m.includes('econnreset') || m.includes('502') || m.includes('503');
+}
+async function withRpcRetry(fn, attempts = 3) {
+  let last;
+  for (let i = 0; i < attempts; i++) {
+    try { return await fn(); }
+    catch (e) {
+      last = e;
+      if (!isTransientRpcError(e) || i === attempts - 1) throw e;
+      await sleep(1500 * (i + 1));
+    }
+  }
+  throw last;
+}
+// The SDK may return a transient RPC failure as { error } instead of
+// throwing; retry those too, return real config errors immediately.
+async function simulateWithRetry(clanker, token, account) {
+  return withRpcRetry(async () => {
+    const sim = await clanker.deploySimulate(token, { account });
+    if (sim?.error && isTransientRpcError(sim.error)) throw sim.error;
+    return sim;
+  });
+}
 
 // Uploaded token logo: data URL from the chat UI (already resized to
 // 500x500 in the browser). Validate type + magic bytes + size server-side;
@@ -201,8 +251,8 @@ export default async function handler(req, res) {
       (process.env.PINATA_JWT ? '.' : ' once the operator sets PINATA_JWT in Vercel env.');
   }
 
-  const rpc = process.env.BASE_RPC_URL || undefined;
-  const publicClient = createPublicClient({ chain: base, transport: http(rpc) });
+  const transport = baseTransport();
+  const publicClient = createPublicClient({ chain: base, transport, pollingInterval: 2000 });
   const token = {
     name, symbol, chainId: base.id,
     ...(image ? { image } : {}),
@@ -218,7 +268,7 @@ export default async function handler(req, res) {
     // Honest default: simulate only, broadcast nothing.
     try {
       const clanker = new Clanker({ publicClient });
-      const sim = await clanker.deploySimulate(token, { account: creator });
+      const sim = await simulateWithRetry(clanker, token, creator);
       if (sim?.error) return res.status(200).json({ simulated: false, message: 'Simulation failed: ' + (sim.error.message || sim.error) });
       return res.status(200).json({ simulated: true, xUsername: handle, creator, remainingToday, dailyLimit: DAILY_LIMIT, ...(logo ? { logoBytes: logo.size } : {}), feeSplit: { creatorPercent: 80, platformPercent: PLATFORM_FEE_SHARE, platformWallet: PLATFORM_WALLET }, message: 'Relayer is in simulate-only mode. The operator must set RELAYER_PRIVATE_KEY + LAUNCH_ENABLED=true in Vercel env to go live. Nothing was sent. Fee split: creator 80% · Just Clank platform 20% (of the creator share, after Clanker\'s protocol fee).' + logoNote });
     } catch (e) {
@@ -230,17 +280,33 @@ export default async function handler(req, res) {
   // Simulate first so config errors are caught before any broadcast/quota.
   try {
     const simClanker = new Clanker({ publicClient });
-    const sim = await simClanker.deploySimulate(token, { account: account.address });
+    const sim = await simulateWithRetry(simClanker, token, account.address);
     if (sim?.error) return res.status(200).json({ message: 'Launch simulation failed, nothing was sent: ' + String(sim.error.message || sim.error).slice(0, 300) });
   } catch (e) {
     return res.status(200).json({ message: 'Launch simulation failed, nothing was sent: ' + String(e.message || e).slice(0, 300) });
   }
   reserveToday(handle);
   try {
-    const wallet = createWalletClient({ account, chain: base, transport: http(rpc) });
+    const wallet = createWalletClient({ account, chain: base, transport });
     const clanker = new Clanker({ wallet, publicClient });
-    const { txHash, expectedAddress, waitForTransaction, error } = await clanker.deploy(token);
-    if (error) { releaseToday(handle); return res.status(200).json({ message: 'Launch failed before sending: ' + (error.message || error) }); }
+    // Retry transient RPC-lag failures ("block not found") — but only while
+    // the relayer nonce proves nothing was broadcast, so a retry can never
+    // double-launch the same token.
+    const nonceBefore = await withRpcRetry(() => publicClient.getTransactionCount({ address: account.address })).catch(() => null);
+    let deployed = null, lastError = null;
+    for (let attempt = 0; attempt < 3 && !deployed; attempt++) {
+      if (attempt > 0) await sleep(2000 * attempt);
+      const out = await clanker.deploy(token).catch(e => ({ error: e }));
+      if (!out.error) { deployed = out; break; }
+      lastError = out.error;
+      if (!isTransientRpcError(lastError)) break;
+      if (nonceBefore !== null) {
+        const nonceNow = await withRpcRetry(() => publicClient.getTransactionCount({ address: account.address })).catch(() => null);
+        if (nonceNow === null || nonceNow !== nonceBefore) break; // may have sent — never retry blind
+      }
+    }
+    if (!deployed) { releaseToday(handle); return res.status(200).json({ message: 'Launch failed before sending: ' + String(lastError?.message || lastError).slice(0, 300) }); }
+    const { txHash, expectedAddress, waitForTransaction } = deployed;
     const result = await waitForTransaction();
     return res.status(200).json({ xUsername: handle, creator, remainingToday: Math.max(0, DAILY_LIMIT - usedToday(handle)), dailyLimit: DAILY_LIMIT, txHash, token: result?.address || expectedAddress || null, ...(image ? { image } : {}), feeSplit: { creatorPercent: 80, platformPercent: PLATFORM_FEE_SHARE, platformWallet: PLATFORM_WALLET } });
   } catch (e) {
