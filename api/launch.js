@@ -3,6 +3,12 @@
 //   RELAYER_PRIVATE_KEY  hot wallet that only pays gas (keep it nearly empty)
 //   LAUNCH_ENABLED=true  required before any real broadcast (default: simulate)
 //   BASE_RPC_URL         optional custom Base RPC
+//   CLANKER_USER_AUTH_TOKEN  optional Privy/Farcaster user token used
+//                        server-side to call Clanker's POST /api/x-wallet
+//                        (resolves/creates the Clanker wallet for an X
+//                        handle). Without it, resolution falls back to the
+//                        public search-creator API (only works for handles
+//                        that already launched a token).
 //   PINATA_JWT           required to pin an uploaded token logo to IPFS for a
 //                        live launch (Clanker takes an ipfs:// image URL).
 //                        Without it, a launch WITH a logo is stopped rather
@@ -73,6 +79,80 @@ async function pinLogoToIpfs(logo) {
   return 'ipfs://' + j2.IpfsHash;
 }
 
+
+// --- X username -> Clanker wallet -------------------------------------
+// Users paste only their X username (no wallet connect). The creator /
+// fee wallet is the Clanker wallet linked to that X account.
+export function normalizeHandle(raw) {
+  if (typeof raw !== 'string') return null;
+  if (/\s/.test(raw.trim())) return null;
+  const h = raw.trim().replace(/^https?:\/\/(www\.)?(x|twitter)\.com\//i, '')
+    .replace(/^@/, '').split(/[/?#\s]/)[0];
+  return /^[A-Za-z0-9_]{1,15}$/.test(h) ? h : null;
+}
+
+async function resolveXWallet(handle) {
+  // 1) Official route: POST /api/x-wallet (needs user auth). Returns the
+  //    wallet Clanker made for the account, or the wallet they linked —
+  //    the same wallet a bot launch for that handle pays. Creates one if
+  //    the account has none.
+  const auth = String(process.env.CLANKER_USER_AUTH_TOKEN || '').trim();
+  if (auth) {
+    const r = await fetch('https://www.clanker.world/api/x-wallet', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', authorization: 'Bearer ' + auth },
+      body: JSON.stringify({ handle }),
+    });
+    if (r.ok) {
+      const j = await r.json().catch(() => ({}));
+      const addr = j.address || j.wallet || j.walletAddress || j.data?.address || j.data?.wallet;
+      if (isAddress(addr || '')) return { creator: addr, source: 'clanker-x-wallet' };
+    }
+    if (r.status === 404) return { error: `X account @${handle} was not found, or it has no Clanker wallet yet. Connect X once at clanker.world, then try again.` };
+    // fall through to public lookup on auth/other errors
+  }
+  // 2) Public fallback: search-creator. Verifies the X account exists and,
+  //    if it already launched tokens, reuses the most common creator/admin
+  //    wallet from those launches.
+  try {
+    const r = await fetch('https://www.clanker.world/api/search-creator?q=' + encodeURIComponent(handle));
+    if (r.ok) {
+      const j = await r.json().catch(() => ({}));
+      const user = (j.users || []).find(u => (u.username || '').toLowerCase() === handle.toLowerCase());
+      if (!user) return { error: `X account @${handle} was not found on Clanker. Check the username.` };
+      const counts = new Map();
+      for (const t of j.tokens || []) {
+        const cands = [t.admin,
+          ...((t.extensions?.fees?.recipients || []).map(x => x.recipient || x.admin))];
+        for (const c of cands) {
+          if (isAddress(c || '') && !/^0x0{38}dead$/i.test(c) && c.toLowerCase() !== PLATFORM_WALLET)
+            counts.set(c, (counts.get(c) || 0) + 1);
+        }
+      }
+      const best = [...counts.entries()].sort((a, b) => b[1] - a[1])[0];
+      if (best) return { creator: best[0], source: 'clanker-public-history' };
+      return { error: `@${handle} exists, but no Clanker wallet is linked to it yet. Connect X once at clanker.world (that creates your Clanker wallet), then launch here. Nothing was sent.` };
+    }
+  } catch (e) { /* handled below */ }
+  return { error: 'Could not look up the Clanker wallet for @' + handle + ' right now. Try again in a minute. Nothing was sent.' };
+}
+
+// Daily cap: max 2 launches per X username per UTC day (anti-spam, so the
+// relayer gas is not drained). Best-effort per serverless instance — for a
+// hard guarantee across instances, back this with KV/Upstash.
+const DAILY_LIMIT = 2;
+const daily = new Map();
+function dailyKey(handle) { return new Date().toISOString().slice(0, 10) + ':' + handle.toLowerCase(); }
+function usedToday(handle) { return daily.get(dailyKey(handle)) || 0; }
+function reserveToday(handle) {
+  const k = dailyKey(handle), n = (daily.get(k) || 0) + 1;
+  daily.set(k, n); return n;
+}
+function releaseToday(handle) {
+  const k = dailyKey(handle), n = Math.max(0, (daily.get(k) || 0) - 1);
+  daily.set(k, n);
+}
+
 const hits = new Map(); // best-effort per-instance rate limit
 function limited(ip) {
   const now = Date.now(), list = (hits.get(ip) || []).filter(t => now - t < 3600e3);
@@ -83,13 +163,24 @@ function limited(ip) {
 export default async function handler(req, res) {
   if (req.method !== 'POST') return res.status(405).json({ error: 'POST only' });
   const ip = req.headers['x-forwarded-for']?.split(',')[0] || 'unknown';
-  if (limited(ip)) return res.status(429).json({ message: 'Rate limit: max 5 launches/hour. Try later.' });
+  if (req.body?.action !== 'resolve' && limited(ip)) return res.status(429).json({ message: 'Rate limit: max 5 launches/hour. Try later.' });
 
-  const { name, symbol, tax = 1, creator, imageBase64 } = req.body || {};
+  const { name, symbol, tax = 1, xUsername, imageBase64, action } = req.body || {};
+  const handle = normalizeHandle(xUsername);
+  if (!handle) return res.status(400).json({ message: 'Paste a valid X username (e.g. @yourhandle).' });
+  const remainingToday = Math.max(0, DAILY_LIMIT - usedToday(handle));
+  if (action === 'resolve') {
+    const r = await resolveXWallet(handle);
+    if (r.error) return res.status(200).json({ xUsername: handle, remainingToday, message: r.error });
+    return res.status(200).json({ xUsername: handle, creator: r.creator, source: r.source, remainingToday, dailyLimit: DAILY_LIMIT });
+  }
   if (!name || typeof name !== 'string' || name.length > 60) return res.status(400).json({ message: 'Invalid name.' });
   if (!/^[A-Z0-9]{2,10}$/.test(symbol || '')) return res.status(400).json({ message: 'Invalid ticker.' });
   if (!(tax >= 1 && tax <= 10)) return res.status(400).json({ message: 'Tax must be 1–10%.' });
-  if (!isAddress(creator || '')) return res.status(400).json({ message: 'Invalid creator wallet.' });
+  if (remainingToday <= 0) return res.status(429).json({ message: `Daily limit reached for @${handle}: max ${DAILY_LIMIT} launches/day per X username. Try again tomorrow (UTC).` });
+  const resolved = await resolveXWallet(handle);
+  if (resolved.error) return res.status(200).json({ message: resolved.error });
+  const creator = resolved.creator;
   const logo = parseLogo(imageBase64);
   if (logo?.error) return res.status(400).json({ message: logo.error });
 
@@ -119,7 +210,7 @@ export default async function handler(req, res) {
     buyFee: tax, sellFee: tax,
     // Fee split: platform (integrator) 20% of creator share, creator 80%.
     integrator: { address: PLATFORM_WALLET, share: PLATFORM_FEE_SHARE },
-    metadata: { description: `${name} — launched by chat with Just Clank, powered by Clanker on Base.` },
+    metadata: { description: `${name} — launched by @${handle} by chat with Just Clank, powered by Clanker on Base.`, socialMediaUrls: [`https://x.com/${handle}`] },
     context: { interface: 'Just Clank' },
   };
 
@@ -129,21 +220,23 @@ export default async function handler(req, res) {
       const clanker = new Clanker({ publicClient });
       const sim = await clanker.deploySimulate(token, { account: creator });
       if (sim?.error) return res.status(200).json({ simulated: false, message: 'Simulation failed: ' + (sim.error.message || sim.error) });
-      return res.status(200).json({ simulated: true, ...(logo ? { logoBytes: logo.size } : {}), feeSplit: { creatorPercent: 80, platformPercent: PLATFORM_FEE_SHARE, platformWallet: PLATFORM_WALLET }, message: 'Relayer is in simulate-only mode. The operator must set RELAYER_PRIVATE_KEY + LAUNCH_ENABLED=true in Vercel env to go live. Nothing was sent. Fee split: creator 80% · Just Clank platform 20% (of the creator share, after Clanker\'s protocol fee).' + logoNote });
+      return res.status(200).json({ simulated: true, xUsername: handle, creator, remainingToday, dailyLimit: DAILY_LIMIT, ...(logo ? { logoBytes: logo.size } : {}), feeSplit: { creatorPercent: 80, platformPercent: PLATFORM_FEE_SHARE, platformWallet: PLATFORM_WALLET }, message: 'Relayer is in simulate-only mode. The operator must set RELAYER_PRIVATE_KEY + LAUNCH_ENABLED=true in Vercel env to go live. Nothing was sent. Fee split: creator 80% · Just Clank platform 20% (of the creator share, after Clanker\'s protocol fee).' + logoNote });
     } catch (e) {
       return res.status(200).json({ simulated: false, message: 'Simulation error: ' + e.message });
     }
   }
 
+  reserveToday(handle);
   try {
     const account = privateKeyToAccount(key.startsWith('0x') ? key : '0x' + key);
     const wallet = createWalletClient({ account, chain: base, transport: http(rpc) });
     const clanker = new Clanker({ wallet, publicClient });
     const { txHash, expectedAddress, waitForTransaction, error } = await clanker.deploy(token);
-    if (error) return res.status(200).json({ message: 'Launch failed before sending: ' + (error.message || error) });
+    if (error) { releaseToday(handle); return res.status(200).json({ message: 'Launch failed before sending: ' + (error.message || error) }); }
     const result = await waitForTransaction();
-    return res.status(200).json({ txHash, token: result?.address || expectedAddress || null, ...(image ? { image } : {}), feeSplit: { creatorPercent: 80, platformPercent: PLATFORM_FEE_SHARE, platformWallet: PLATFORM_WALLET } });
+    return res.status(200).json({ xUsername: handle, creator, remainingToday: Math.max(0, DAILY_LIMIT - usedToday(handle)), dailyLimit: DAILY_LIMIT, txHash, token: result?.address || expectedAddress || null, ...(image ? { image } : {}), feeSplit: { creatorPercent: 80, platformPercent: PLATFORM_FEE_SHARE, platformWallet: PLATFORM_WALLET } });
   } catch (e) {
+    releaseToday(handle);
     // Never echo env/secrets; SDK errors are safe to summarize.
     return res.status(200).json({ message: 'Launch error: ' + String(e.message || e).slice(0, 300) });
   }
