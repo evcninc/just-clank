@@ -25,7 +25,7 @@ import { recordLaunch } from './_market.js';
 import { createPublicClient, createWalletClient, fallback, http, isAddress } from 'viem';
 import { base } from 'viem/chains';
 import { privateKeyToAccount } from 'viem/accounts';
-import { Clanker } from 'clanker-sdk/v5';
+import { Clanker, mineTaxSalt, predictTaxTokenAddress } from 'clanker-sdk/v5';
 
 // Automatic fee split on every launch (EL): of the creator share (the tax
 // left after Clanker's own protocol fee), 80% goes to the creator's wallet
@@ -73,13 +73,50 @@ async function withRpcRetry(fn, attempts = 3) {
   }
   throw last;
 }
-// The SDK may return a transient RPC failure as { error } instead of
-// throwing; retry those too, return real config errors immediately.
-async function simulateWithRetry(clanker, token, account) {
+// Build the deploy transaction with the creator's X username inside the
+// on-chain context JSON. The SDK context schema is strict (interface /
+// platform / messageId / id only) and rejects a `username` key, but
+// Clanker's indexer reads `username` from the context stored on-chain to
+// display Creator as @handle (the format its own bot sends). So: build the
+// tx via the SDK, inject username into metadataValues[context], then
+// re-mine creatorSalt — the context is part of the init code, so changing
+// it changes the CREATE2 address and the cccc suffix must be re-mined.
+export async function buildDeployTx(clanker, publicClient, token, caller, handle, twitterId) {
+  const tx = await clanker.getDeployTransaction(token, { account: caller });
+  if (!twitterId) return tx;
+  const params = { ...tx.args[0] };
+  const keys = [...params.metadataKeys];
+  const values = [...params.metadataValues];
+  const ctxIdx = keys.indexOf('context');
+  if (ctxIdx < 0) return tx;
+  const ctx = JSON.parse(values[ctxIdx] || '{}');
+  ctx.username = '@' + handle;
+  values[ctxIdx] = JSON.stringify(ctx);
+  params.metadataKeys = keys;
+  params.metadataValues = values;
+  const [initCodeHash, tokenDeployer] = await Promise.all([
+    publicClient.readContract({ address: tx.address, abi: tx.abi, functionName: 'launchTokenInitCodeHash', args: [params] }),
+    publicClient.readContract({ address: tx.address, abi: tx.abi, functionName: 'tokenDeployer' }),
+  ]);
+  const mined = await mineTaxSalt({ caller, tokenDeployer, initCodeHash });
+  params.creatorSalt = mined.creatorSalt;
+  const predicted = predictTaxTokenAddress({ caller, tokenDeployer, initCodeHash, creatorSalt: mined.creatorSalt });
+  if (predicted.toLowerCase() !== mined.token.toLowerCase() || !predicted.toLowerCase().endsWith('cccc')) {
+    throw new Error('InvalidTokenAddressSuffix after username injection.');
+  }
+  return { ...tx, args: [params, ...tx.args.slice(1)], expectedAddress: mined.token };
+}
+
+// Build + simulate the exact transaction that will be broadcast, retrying
+// transient RPC-node-lag failures. Real config errors surface immediately.
+async function buildAndSimulate(clanker, publicClient, token, caller, handle, twitterId) {
   return withRpcRetry(async () => {
-    const sim = await clanker.deploySimulate(token, { account });
-    if (sim?.error && isTransientRpcError(sim.error)) throw sim.error;
-    return sim;
+    const tx = await buildDeployTx(clanker, publicClient, token, caller, handle, twitterId);
+    const sim = await publicClient.simulateContract({
+      address: tx.address, abi: tx.abi, functionName: tx.functionName,
+      args: tx.args, value: tx.value, account: caller,
+    });
+    return { tx, sim };
   });
 }
 
@@ -318,10 +355,11 @@ export default async function handler(req, res) {
     // Fee split: platform (integrator) 20% of creator share, creator 80%.
     integrator: { address: PLATFORM_WALLET, share: PLATFORM_FEE_SHARE },
     metadata: { description: `Launched by @${handle} by chat with Just Clank, powered by Clanker on Base.`, socialMediaUrls: [{ platform: 'twitter', url: `https://x.com/${handle}` }] },
-    // Creator identity: platform+id make Clanker display Creator as the
-    // user's @username (like its own bot), not the relayer wallet.
+    // Creator identity: platform+id here; `username` is injected into the
+    // on-chain context in buildDeployTx (SDK schema rejects it) so Clanker
+    // displays Creator as the user's @username, not the relayer wallet.
     context: resolved.twitterId
-      ? { interface: 'Just Clank', platform: 'twitter', messageId: 'https://www.justclank.xyz/#bot', id: resolved.twitterId, username: '@' + handle }
+      ? { interface: 'Just Clank', platform: 'twitter', messageId: 'https://www.justclank.xyz/#bot', id: resolved.twitterId }
       : { interface: 'Just Clank' },
   };
 
@@ -329,8 +367,7 @@ export default async function handler(req, res) {
     // Honest default: simulate only, broadcast nothing.
     try {
       const clanker = new Clanker({ publicClient });
-      const sim = await simulateWithRetry(clanker, token, creator);
-      if (sim?.error) return res.status(200).json({ simulated: false, message: 'Simulation failed: ' + (sim.error.message || sim.error) });
+      await buildAndSimulate(clanker, publicClient, token, creator, handle, resolved.twitterId);
       return res.status(200).json({ simulated: true, xUsername: handle, creator, remainingToday, dailyLimit: DAILY_LIMIT, ...(logo ? { logoBytes: logo.size } : {}), feeSplit: { creatorPercent: 80, platformPercent: PLATFORM_FEE_SHARE, platformWallet: PLATFORM_WALLET }, message: 'Relayer is in simulate-only mode. The operator must set RELAYER_PRIVATE_KEY + LAUNCH_ENABLED=true in Vercel env to go live. Nothing was sent. Fee split: creator 80% · Just Clank platform 20% (of the creator share, after Clanker\'s protocol fee).' + logoNote });
     } catch (e) {
       return res.status(200).json({ simulated: false, message: 'Simulation error: ' + e.message });
@@ -338,38 +375,48 @@ export default async function handler(req, res) {
   }
 
   const account = privateKeyToAccount(key.startsWith('0x') ? key : '0x' + key);
-  // Simulate first so config errors are caught before any broadcast/quota.
+  // Build + simulate the exact tx first so config errors are caught before
+  // any broadcast/quota (and the on-chain context carries the username).
+  let built;
   try {
     const simClanker = new Clanker({ publicClient });
-    const sim = await simulateWithRetry(simClanker, token, account.address);
-    if (sim?.error) return res.status(200).json({ message: 'Launch simulation failed, nothing was sent: ' + String(sim.error.message || sim.error).slice(0, 300) });
+    built = await buildAndSimulate(simClanker, publicClient, token, account.address, handle, resolved.twitterId);
   } catch (e) {
     return res.status(200).json({ message: 'Launch simulation failed, nothing was sent: ' + String(e.message || e).slice(0, 300) });
   }
   reserveToday(handle);
   try {
     const wallet = createWalletClient({ account, chain: base, transport });
-    const clanker = new Clanker({ wallet, publicClient });
+    const { tx, sim } = built;
     // Retry transient RPC-lag failures ("block not found") — but only while
     // the relayer nonce proves nothing was broadcast, so a retry can never
     // double-launch the same token.
     const nonceBefore = await withRpcRetry(() => publicClient.getTransactionCount({ address: account.address })).catch(() => null);
-    let deployed = null, lastError = null;
-    for (let attempt = 0; attempt < 3 && !deployed; attempt++) {
+    let txHash = null, lastError = null;
+    for (let attempt = 0; attempt < 3 && !txHash; attempt++) {
       if (attempt > 0) await sleep(2000 * attempt);
-      const out = await clanker.deploy(token).catch(e => ({ error: e }));
-      if (!out.error) { deployed = out; break; }
-      lastError = out.error;
-      if (!isTransientRpcError(lastError)) break;
-      if (nonceBefore !== null) {
-        const nonceNow = await withRpcRetry(() => publicClient.getTransactionCount({ address: account.address })).catch(() => null);
-        if (nonceNow === null || nonceNow !== nonceBefore) break; // may have sent — never retry blind
+      try {
+        const gas = await publicClient.estimateContractGas({
+          address: tx.address, abi: tx.abi, functionName: tx.functionName,
+          args: tx.args, value: tx.value, account: account.address,
+        }).catch(() => null);
+        txHash = await wallet.writeContract({
+          ...sim.request, account, chain: base,
+          ...(gas ? { gas: gas * 120n / 100n } : {}),
+        });
+      } catch (e) {
+        lastError = e;
+        if (!isTransientRpcError(lastError)) break;
+        if (nonceBefore !== null) {
+          const nonceNow = await withRpcRetry(() => publicClient.getTransactionCount({ address: account.address })).catch(() => null);
+          if (nonceNow === null || nonceNow !== nonceBefore) break; // may have sent — never retry blind
+        }
       }
     }
-    if (!deployed) { releaseToday(handle); return res.status(200).json({ message: 'Launch failed before sending: ' + String(lastError?.message || lastError).slice(0, 300) }); }
-    const { txHash, expectedAddress, waitForTransaction } = deployed;
-    const result = await waitForTransaction();
-    const tokenAddress = result?.address || expectedAddress || null;
+    if (!txHash) { releaseToday(handle); return res.status(200).json({ message: 'Launch failed before sending: ' + String(lastError?.message || lastError).slice(0, 300) }); }
+    const receipt = await publicClient.waitForTransactionReceipt({ hash: txHash });
+    if (receipt.status !== 'success') { releaseToday(handle); return res.status(200).json({ message: 'Launch transaction reverted: ' + txHash }); }
+    const tokenAddress = tx.expectedAddress || null;
     // Record in Market history (KV); a recording failure never fails the launch.
     const marketSaved = tokenAddress
       ? await recordLaunch({ name, symbol, handle, creator, token: tokenAddress, txHash, image, tax }).catch(() => false)
