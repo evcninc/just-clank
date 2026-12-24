@@ -101,7 +101,7 @@ async function resolveXWallet(handle) {
     const r = await fetch('https://www.clanker.world/api/x-wallet', {
       method: 'POST',
       headers: { 'content-type': 'application/json', authorization: 'Bearer ' + auth },
-      body: JSON.stringify({ handle }),
+      body: JSON.stringify({ handle }), signal: AbortSignal.timeout(15000),
     });
     if (r.ok) {
       const j = await r.json().catch(() => ({}));
@@ -115,7 +115,7 @@ async function resolveXWallet(handle) {
   //    if it already launched tokens, reuses the most common creator/admin
   //    wallet from those launches.
   try {
-    const r = await fetch('https://www.clanker.world/api/search-creator?q=' + encodeURIComponent(handle));
+    const r = await fetch('https://www.clanker.world/api/search-creator?platform=twitter&limit=5&q=' + encodeURIComponent(handle), { signal: AbortSignal.timeout(15000) });
     if (r.ok) {
       const j = await r.json().catch(() => ({}));
       const user = (j.users || []).find(u => (u.username || '').toLowerCase() === handle.toLowerCase());
