@@ -67,14 +67,22 @@ header img,.bot-head img,footer img{animation:jc-wiggle 3.6s ease-in-out infinit
 .mkt .trade{margin-top:auto;background:#7c3aed;color:#fff;text-align:center;padding:12px;border-radius:12px;font-weight:800;text-decoration:none}
 .mkt .trade:hover{background:#8b4cf5}.market-empty{background:#120826;border:1px dashed #4c2d8f;border-radius:18px;padding:28px;text-align:center;color:#c9bdf2;line-height:1.6}
 .market-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.market-head button{margin-left:auto;background:#1d0f42;border:1px solid #4c2d8f;padding:9px 14px}
+/* One page per menu: only the active page is shown */
+.page:not(.active){display:none!important}
+main>.page{margin-top:40px}main>.page[data-page="home"]{margin-top:0}
+nav a.active{color:#fff;font-weight:800;border-bottom:2px solid #a78bfa;padding-bottom:3px}
+.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:56px}@media(max-width:760px){.tiles{grid-template-columns:repeat(2,1fr)}}
+.tile{background:#150b30;border:1px solid #2f1d5e;border-radius:16px;padding:20px;text-decoration:none;color:#fff}.tile b{display:block;font-size:18px;margin-bottom:6px}.tile span{color:#a794e0;font-size:14px;line-height:1.5}
+@media(max-width:760px){header{flex-wrap:wrap}nav{order:3;width:100%;margin-left:0;overflow-x:auto;padding-bottom:6px;gap:16px}nav a:not(.cta){display:block;white-space:nowrap}nav .cta{white-space:nowrap}}
 </style></head><body>
 <header><img src="assets/logo.png" alt="Just Clank logo"><div><b>Just Clank</b><div class="tag">$JCLANK · powered by Clanker on Base</div></div>
-<nav><a href="#token">$JCLANK</a><a href="#market">Market</a><a href="#about">About</a><a href="#how">How it works</a><a href="#bot">Bot</a><a href="#faq">FAQ</a><a href="https://x.com/justclankbot" target="_blank" rel="noopener">X @justclankbot</a><a class="cta" href="#bot">Launch a token</a></nav></header>
+<nav><a href="#home" data-nav="home">Home</a><a href="#token" data-nav="token">$JCLANK</a><a href="#market" data-nav="market">Market</a><a href="#about" data-nav="about">About</a><a href="#how" data-nav="how">How it works</a><a href="#bot" data-nav="bot">Bot</a><a href="#guide" data-nav="guide">Guide</a><a href="#faq" data-nav="faq">FAQ</a><a href="https://x.com/justclankbot" target="_blank" rel="noopener">X @justclankbot</a><a class="cta" href="#bot">Launch a token</a></nav></header>
 <main>
+<div class="page active" data-page="home">
 <section class="hero"><div>
 <span class="pill">🤖 Chat-to-launch · Base · Clanker</span>
 <h1>Chat. Clank.<br><span>Launch.</span></h1>
-<p class="sub">Type a token name in the bot below. Just Clank prepares the launch through Clanker — you review the card and confirm before anything is sent.</p>
+<p class="sub">Type a token name in the Bot menu. Just Clank prepares the launch through Clanker — you review the card and confirm before anything is sent.</p>
 <div class="btns"><a class="btn" href="#bot">Try the bot</a><a class="btn ghost" href="#how">How it works</a><a class="btn ghost" href="https://x.com/justclankbot" target="_blank" rel="noopener">Follow on X</a></div>
 </div><div class="hero-logo"><div class="robot-wrap"><img src="assets/logo.png" alt="Just Clank robot logo"><span class="eye eye-l"></span><span class="eye eye-r"></span></div></div></section>
 
@@ -85,13 +93,21 @@ header img,.bot-head img,footer img{animation:jc-wiggle 3.6s ease-in-out infinit
 <div class="stat"><b>ETH</b><span>Trading pair</span></div>
 </section>
 
-<section id="token" class="token-soon"><img src="assets/logo.png" alt="Just Clank token logo"><div>
+<section class="tiles">
+<a class="tile" href="#bot"><b>🤖 Bot</b><span>Launch a token by chat</span></a>
+<a class="tile" href="#market"><b>📈 Market</b><span>Tokens launched here</span></a>
+<a class="tile" href="#token"><b>🪙 $JCLANK</b><span>Our token — soon</span></a>
+<a class="tile" href="#guide"><b>🧭 Guide</b><span>How to launch, step by step</span></a>
+</section>
+</div>
+
+<section id="token" class="token-soon page" data-page="token"><img src="assets/logo.png" alt="Just Clank token logo"><div>
 <span class="soon-badge">SOON</span>
 <h2>Our token: Just Clank $JCLANK</h2>
 <p>The official Just Clank token <b style="color:#fff">$JCLANK</b> has <b style="color:#fff">not launched yet</b>. There is no official contract address yet — any token claiming to be $JCLANK before our announcement is not ours. The official launch will be announced here and on <a href="https://x.com/justclankbot" target="_blank" rel="noopener">X @justclankbot</a> first.</p>
 </div><div class="token-meta"><b>$JCLANK</b>Status: Soon<br>Contract: To be announced<br>Network: Base</div></section>
 
-<section id="about"><h2>What is Just Clank?</h2>
+<section id="about" class="page" data-page="about"><h2>What is Just Clank?</h2>
 <p class="lead" style="font-size:17px;line-height:1.65">Just Clank is a chat bot that launches tokens on <b style="color:#fff">Base</b> through <b style="color:#fff">Clanker</b>. Instead of filling long forms or writing contract code, you just tell the bot a token name and ticker in one sentence. Just Clank reads your message, prepares the launch with safe defaults, shows you a confirmation card, and — only after you confirm — sends it through Clanker's factory, which deploys the token and its trading pool in one transaction.</p>
 <div class="steps">
 <div class="step"><i>🤖</i><h3>Chat, not forms</h3><p>One sentence like <b>Launch Moon Cat $MOON</b> is the whole input. The bot understands name, ticker and tax.</p></div>
@@ -99,14 +115,14 @@ header img,.bot-head img,footer img{animation:jc-wiggle 3.6s ease-in-out infinit
 <div class="step"><i>💸</i><h3>80% fees to your X wallet</h3><p>Paste your X username — Just Clank finds the Clanker wallet linked to it, and that wallet becomes creator and earns <b>80% of the creator fees</b> from the trading tax you set (1–10%). The other <b>20%</b> goes to the Just Clank platform wallet — automatically, on every launch.</p></div>
 </div></section>
 
-<section id="how"><h2>How it works</h2><p class="lead">No forms, no contract code. One sentence is enough.</p>
+<section id="how" class="page" data-page="how"><h2>How it works</h2><p class="lead">No forms, no contract code. One sentence is enough.</p>
 <div class="steps">
 <div class="step"><i>💬</i><h3>1. Type it + logo</h3><p>Write <b>Launch Moon Cat $MOON tax 2%</b> in the bot and upload your token logo (optional). Name, ticker and tax are read from your message.</p></div>
 <div class="step"><i>🧾</i><h3>2. Review the card</h3><p>Just Clank shows your logo, name, ticker, chain, tax, supply, your X username and its Clanker wallet. Nothing is sent yet.</p></div>
 <div class="step"><i>🚀</i><h3>3. Confirm launch</h3><p>Confirm and the launch is simulated first, then sent through Clanker on Base. Creator fees split automatically: 80% your Clanker wallet · 20% Just Clank platform · limit 2 launches/day per X username.</p></div>
 </div></section>
 
-<section id="bot">
+<section id="bot" class="page" data-page="bot">
 <div class="bot-head"><img src="assets/logo.png" alt="Just Clank bot"><div><b style="font-size:20px">Just Clank Bot</b><div class="tag">Online · replies instantly</div></div></div>
 <div id="chat"><div class="msg bot">Hey, I'm Just Clank 🤖
 Tell me what to launch. Example:
@@ -122,12 +138,12 @@ Paste your X username below — no wallet connect. Limit: 2 launches/day per X u
 <div class="hint">No wallet connect — your X username is enough. Limit 2 launches/day per X username. Never paste a private key or seed phrase.</div></form>
 </section>
 
-<section id="market">
+<section id="market" class="page" data-page="market">
 <div class="market-head"><div><h2>Market</h2><p class="lead" style="margin:0">Tokens launched through Just Clank, newest first.</p></div><button type="button" id="marketRefresh">↻ Refresh</button></div>
 <div id="marketGrid" style="margin-top:20px"><div class="market-empty">Loading launch history…</div></div>
 </section>
 
-<section id="guide"><h2>How to use Just Clank</h2><p class="lead">Four steps, under a minute.</p>
+<section id="guide" class="page" data-page="guide"><h2>How to use Just Clank</h2><p class="lead">Four steps, under a minute.</p>
 <div class="steps">
 <div class="step"><i>1️⃣</i><h3>Enter your X username</h3><p>Paste your X username (e.g. @yourhandle). Just Clank finds the Clanker wallet linked to your X account — it becomes creator and receives 80% of creator fees. Limit 2 launches/day per username.</p></div>
 <div class="step"><i>2️⃣</i><h3>Type + upload logo</h3><p>Write <b>Launch + Name + $TICKER + tax</b> and tap <b>Upload token logo</b> (PNG, JPG, WebP or GIF — resized to 500×500 for you). Tax and logo are optional.</p></div>
@@ -138,7 +154,7 @@ Paste your X username below — no wallet connect. Limit: 2 launches/day per X u
 <b style="color:#fff">Launch Moon Cat $MOON</b> — default 1% tax<br>
 <b style="color:#fff">Launch Rocket Frog $RFROG tax 3%</b> — 3% buy / 3% sell tax</p></section>
 
-<section id="faq"><h2>FAQ</h2>
+<section id="faq" class="page" data-page="faq"><h2>FAQ</h2>
 <div class="steps">
 <div class="step"><h3>Do I need ETH for gas?</h3><p>When the operator's relayer is enabled, it pays the launch gas for you. In preview mode the bot only simulates and sends nothing.</p></div>
 <div class="step"><h3>Where do creator fees go?</h3><p>Split automatically at launch: <b>80%</b> to the Clanker wallet linked to the X username you entered, <b>20%</b> to the Just Clank platform wallet <span style="word-break:break-all">0xe748b77baf396fbda20816de8bf9b303baad6630</span>. The split applies to the creator share of the tax, after Clanker's own protocol fee.</p></div>
@@ -146,7 +162,7 @@ Paste your X username below — no wallet connect. Limit: 2 launches/day per X u
 <div class="step"><h3>Can I upload a token logo?</h3><p>Yes — tap <b>Upload token logo</b> in the bot, or paste / drop the image. PNG, JPG, WebP or GIF; it is resized to 500×500, pinned to IPFS at launch, and set as your token image on Clanker.</p></div>
 </div></section>
 
-<section id="safety"><h2>Safety first</h2><p class="lead">No wallet connect needed. Just Clank never asks for a private key or seed phrase, simulates before sending, and the fee split is shown on the confirmation card before you confirm: creator 80% · Just Clank platform 20%.</p></section>
+<section id="safety" class="page" data-page="faq"><h2>Safety first</h2><p class="lead">No wallet connect needed. Just Clank never asks for a private key or seed phrase, simulates before sending, and the fee split is shown on the confirmation card before you confirm: creator 80% · Just Clank platform 20%.</p></section>
 </main>
 <footer><img src="assets/logo.png" alt=""><b style="color:#fff">Just Clank</b><span>$JCLANK coming soon — not launched yet · Chat. Clank. Launch. · Powered by Clanker on Base</span><a href="https://x.com/justclankbot" target="_blank" rel="noopener">X @justclankbot</a></footer>
 <script>
@@ -217,7 +233,7 @@ function ago(ts){var s=Math.max(0,(Date.now()-ts)/1000);if(s<60)return'just now'
 function imgSrc(x){if(!x)return'assets/logo.png';if(x.indexOf('ipfs://')===0)return'https://clankerworld.mypinata.cloud/ipfs/'+x.slice(7);return x}
 window.loadMarket=function(){fetch('/api/market').then(function(r){return r.json()}).then(function(j){
 var list=(j&&j.launches)||[];
-if(!list.length){grid.innerHTML='<div class="market-empty">No launches recorded yet.<br>Be the first — launch a token with the bot above and it will appear here.</div>';return}
+if(!list.length){grid.innerHTML='<div class="market-empty">No launches recorded yet.<br>Be the first — launch a token from the Bot menu and it will appear here.</div>';return}
 grid.innerHTML='<div class="market-grid">'+list.map(function(t){
 var trade='https://clanker.world/clanker/'+encodeURIComponent(t.token);
 return '<div class="mkt"><div class="mkt-top"><img src="'+esc(imgSrc(t.image))+'" alt="" onerror="this.src=\'assets/logo.png\'"><div><b>'+esc(t.name)+'</b><br><span class="sym">$'+esc(t.symbol)+'</span></div></div>'
@@ -236,4 +252,13 @@ fetch('/api/x-connect',{method:'POST',headers:{'content-type':'application/json'
  var d=document.createElement('div');d.style.cssText='position:fixed;inset:auto 16px 16px 16px;z-index:99;background:#1e0b38;color:#f3eaff;border:1px solid #7c3aed;border-radius:14px;padding:16px;white-space:pre-wrap;word-break:break-all';
  d.textContent=(j.ok?'✅ ':'⚠️ ')+(j.message||'X connect finished.')+(j.refreshToken?'\n\nX_REFRESH_TOKEN (paste into Vercel env, then redeploy):\n'+j.refreshToken:'');
  document.body.appendChild(d);}).catch(function(){});})();
+</script><script>
+// One page per menu: hash routing shows only the selected page.
+(function(){var pages=['home','token','market','about','how','bot','guide','faq'];
+function show(){var h=(location.hash||'#home').slice(1);if(pages.indexOf(h)<0)h='home';
+document.querySelectorAll('.page').forEach(function(el){el.classList.toggle('active',el.dataset.page===h)});
+document.querySelectorAll('[data-nav]').forEach(function(a){a.classList.toggle('active',a.dataset.nav===h)});
+window.scrollTo(0,0);if(h==='market'&&window.loadMarket)loadMarket();
+if(h==='bot'){var p=document.getElementById('prompt');if(p&&matchMedia('(min-width:761px)').matches)p.focus()}}
+addEventListener('hashchange',show);show();})();
 </script></body></html>
