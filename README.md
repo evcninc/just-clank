@@ -45,26 +45,32 @@ type `Launch Moon Cat $MOON tax 2%`, confirm, done.
      user token so the backend can resolve/create a Clanker wallet for any
      X handle via `POST /api/x-wallet`. Without it, only handles that
      already launched a token can be resolved publicly.
-   - `X_API_KEY`, `X_API_SECRET`, `X_ACCESS_TOKEN`,
-     `X_ACCESS_TOKEN_SECRET` (optional, for auto-post) — OAuth 1.0a
-     user-context credentials for @justclankbot. When all four are set,
-     every successful launch is auto-posted to X by @justclankbot
-     (token name/$ticker, launched by @creator, CA, Clanker trade link).
+   - `X_CLIENT_ID`, `X_CLIENT_SECRET` (optional, for auto-post) — OAuth 2.0
+     confidential client for @justclankbot (apps created after 2026-12-01
+     have no OAuth 1.0a). Connect once at `/connect-x.html`; every
+     successful launch is then auto-posted to X by @justclankbot.
      A posting failure never fails or rolls back a launch.
 4. Redeploy. Without those env vars the bot runs simulate-only and broadcasts nothing.
 
-## Auto-post to X (operator setup)
-1. Log in to X as @justclankbot, then go to developer.x.com and create a
-   Project + App (Free tier is enough for posting).
-2. In the app: Settings → User authentication settings → enable OAuth 1.0a,
-   App permissions: **Read and Write** (callback/website can be
-   https://www.justclank.xyz/).
-3. Keys and tokens → generate **API Key and Secret** and **Access Token and
-   Secret** (regenerate the access token AFTER setting Read and Write, or it
-   stays read-only and posting fails with 403).
-4. Put the four values in Vercel env as `X_API_KEY`, `X_API_SECRET`,
-   `X_ACCESS_TOKEN`, `X_ACCESS_TOKEN_SECRET` (Secret type), then redeploy.
-   Never paste them in chat/repo/browser.
+## Auto-post to X (operator setup, OAuth 2.0)
+1. Log in to X as @justclankbot → developer.x.com → app → User
+   authentication settings: **Read and write**, type **Web app, automated
+   app or bot**, Callback URI `https://www.justclank.xyz/`, Website
+   `https://www.justclank.xyz/`.
+2. Copy **Client ID + Client Secret** into Vercel env `X_CLIENT_ID` /
+   `X_CLIENT_SECRET` (Secret). Never paste them in chat/repo/browser.
+3. Add **Upstash KV** to the Vercel project (Marketplace → Upstash Redis,
+   free) so `KV_REST_API_URL` / `KV_REST_API_TOKEN` exist — X refresh
+   tokens rotate on every use, so the token must be stored server-side
+   (encrypted with a key derived from the client secret). Without KV the
+   connect page returns a one-time `X_REFRESH_TOKEN` to paste into env,
+   but rotation cannot be persisted and reconnects will be needed.
+4. Redeploy, open https://www.justclank.xyz/connect-x.html while logged
+   in to X as @justclankbot, click **Connect @justclankbot**, authorize.
+   The callback lands on the homepage, which exchanges the code
+   server-side and verifies the account before storing anything.
+5. Note: X API posting is pay-per-use — keep API credits topped up in the
+   developer console or posts will fail (launches still succeed).
 
 Safety: limit 2 launches/day per X username + 5/hour/IP (best-effort), strict input validation, no dev buy,
 no user keys ever requested. Keep the relayer balance low and rotate if leaked.
