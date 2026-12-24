@@ -13,6 +13,13 @@
 //                        live launch (Clanker takes an ipfs:// image URL).
 //                        Without it, a launch WITH a logo is stopped rather
 //                        than silently going live without the logo.
+//   X_API_KEY, X_API_SECRET, X_ACCESS_TOKEN, X_ACCESS_TOKEN_SECRET
+//                        optional OAuth 1.0a user-context credentials for
+//                        @justclankbot (X developer app, Read and Write).
+//                        When all four are set, every successful launch is
+//                        auto-posted to X. Missing/failed posting never
+//                        fails or rolls back a launch.
+import { createHmac, randomBytes } from 'node:crypto';
 import { createPublicClient, createWalletClient, fallback, http, isAddress } from 'viem';
 import { base } from 'viem/chains';
 import { privateKeyToAccount } from 'viem/accounts';
@@ -203,6 +210,62 @@ function releaseToday(handle) {
   daily.set(k, n);
 }
 
+// --- Auto-post to X (@justclankbot) after a successful launch ----------
+// X API v2 POST /2/tweets signed with OAuth 1.0a user context (HMAC-SHA1),
+// no extra dependency. All four env vars must be set; the access token must
+// belong to @justclankbot and the app permission must be Read and Write.
+const pct = s => encodeURIComponent(s).replace(/[!*'()]/g, c => '%' + c.charCodeAt(0).toString(16).toUpperCase());
+async function postLaunchToX({ name, symbol, handle, tokenAddress }) {
+  const consumerKey = String(process.env.X_API_KEY || '').trim();
+  const consumerSecret = String(process.env.X_API_SECRET || '').trim();
+  const accessToken = String(process.env.X_ACCESS_TOKEN || '').trim();
+  const accessSecret = String(process.env.X_ACCESS_TOKEN_SECRET || '').trim();
+  if (!consumerKey || !consumerSecret || !accessToken || !accessSecret) {
+    return { posted: false, skipped: 'X auto-post not configured (set X_API_KEY, X_API_SECRET, X_ACCESS_TOKEN, X_ACCESS_TOKEN_SECRET in Vercel env).' };
+  }
+  // Strip @/# from the user-chosen name so it cannot mention/hijack accounts.
+  const safeName = String(name).replace(/[@#]/g, '').trim().slice(0, 60);
+  const text = [
+    '🚀 New launch on Just Clank!',
+    '',
+    `${safeName} $${symbol}`,
+    `Launched by @${handle}`,
+    '',
+    `CA: ${tokenAddress}`,
+    `Trade: https://clanker.world/clanker/${tokenAddress}`,
+    '',
+    'Chat. Clank. Launch. — justclank.xyz',
+  ].join('\n').slice(0, 280);
+  const url = 'https://api.x.com/2/tweets';
+  const oauth = {
+    oauth_consumer_key: consumerKey,
+    oauth_nonce: randomBytes(16).toString('hex'),
+    oauth_signature_method: 'HMAC-SHA1',
+    oauth_timestamp: String(Math.floor(Date.now() / 1000)),
+    oauth_token: accessToken,
+    oauth_version: '1.0',
+  };
+  const paramString = Object.keys(oauth).sort().map(k => pct(k) + '=' + pct(oauth[k])).join('&');
+  const baseString = ['POST', pct(url), pct(paramString)].join('&');
+  const signingKey = pct(consumerSecret) + '&' + pct(accessSecret);
+  oauth.oauth_signature = createHmac('sha1', signingKey).update(baseString).digest('base64');
+  const authHeader = 'OAuth ' + Object.keys(oauth).sort().map(k => pct(k) + '="' + pct(oauth[k]) + '"').join(', ');
+  try {
+    const r = await fetch(url, {
+      method: 'POST',
+      headers: { authorization: authHeader, 'content-type': 'application/json' },
+      body: JSON.stringify({ text }),
+      signal: AbortSignal.timeout(15000),
+    });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) return { posted: false, error: 'X post failed (' + r.status + '): ' + String(j?.detail || j?.title || j?.errors?.[0]?.message || 'unknown').slice(0, 160) };
+    const id = j?.data?.id || null;
+    return { posted: true, id, url: id ? 'https://x.com/justclankbot/status/' + id : null };
+  } catch (e) {
+    return { posted: false, error: 'X post error: ' + String(e.message || e).slice(0, 160) };
+  }
+}
+
 const hits = new Map(); // best-effort per-instance rate limit
 function limited(ip) {
   const now = Date.now(), list = (hits.get(ip) || []).filter(t => now - t < 3600e3);
@@ -308,7 +371,12 @@ export default async function handler(req, res) {
     if (!deployed) { releaseToday(handle); return res.status(200).json({ message: 'Launch failed before sending: ' + String(lastError?.message || lastError).slice(0, 300) }); }
     const { txHash, expectedAddress, waitForTransaction } = deployed;
     const result = await waitForTransaction();
-    return res.status(200).json({ xUsername: handle, creator, remainingToday: Math.max(0, DAILY_LIMIT - usedToday(handle)), dailyLimit: DAILY_LIMIT, txHash, token: result?.address || expectedAddress || null, ...(image ? { image } : {}), feeSplit: { creatorPercent: 80, platformPercent: PLATFORM_FEE_SHARE, platformWallet: PLATFORM_WALLET } });
+    const tokenAddress = result?.address || expectedAddress || null;
+    // Auto-post to X; a posting failure never fails the launch itself.
+    const xPost = tokenAddress
+      ? await postLaunchToX({ name, symbol, handle, tokenAddress }).catch(e => ({ posted: false, error: String(e.message || e).slice(0, 160) }))
+      : { posted: false, skipped: 'Token address not known yet.' };
+    return res.status(200).json({ xUsername: handle, creator, remainingToday: Math.max(0, DAILY_LIMIT - usedToday(handle)), dailyLimit: DAILY_LIMIT, txHash, token: tokenAddress, ...(image ? { image } : {}), xPost, feeSplit: { creatorPercent: 80, platformPercent: PLATFORM_FEE_SHARE, platformWallet: PLATFORM_WALLET } });
   } catch (e) {
     releaseToday(handle);
     // Never echo env/secrets; SDK errors are safe to summarize.
