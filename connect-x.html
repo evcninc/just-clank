@@ -1,0 +1,21 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Connect X — Just Clank (operator)</title>
+<style>body{margin:0;font-family:system-ui,sans-serif;background:#150826;color:#f3eaff;display:grid;place-items:center;min-height:100vh}
+.card{max-width:520px;margin:20px;padding:28px;border:1px solid #4b2a7a;border-radius:18px;background:#1e0b38}
+img{width:84px;height:84px;border-radius:20px}h1{margin:14px 0 8px}p{color:#cbb8f2;line-height:1.55}
+a.btn{display:inline-block;margin-top:14px;padding:13px 20px;border-radius:12px;background:#7c3aed;color:#fff;text-decoration:none;font-weight:700}
+#status{margin-top:16px;padding:12px;border-radius:10px;background:#150826;white-space:pre-wrap;word-break:break-all;font-size:14px}
+code{color:#d8b4fe}</style></head><body><div class="card">
+<img src="assets/logo.png" alt=""><h1>Connect X once</h1>
+<p>Operator only. Make sure you are logged in to X as <b>@justclankbot</b>, then connect. After this, every successful launch on Just Clank is auto-posted by @justclankbot.</p>
+<p>Requires Vercel env <code>X_CLIENT_ID</code> + <code>X_CLIENT_SECRET</code>, and Upstash KV (<code>KV_REST_API_URL</code>/<code>KV_REST_API_TOKEN</code>) so the rotating refresh token stays stored.</p>
+<a class="btn" href="/api/x-connect">Connect @justclankbot</a>
+<div id="status">Checking status…</div></div>
+<script>
+fetch('/api/x-connect?status=1').then(r=>r.json()).then(j=>{
+ document.getElementById('status').textContent =
+  !j.configured ? '⚠️ X_CLIENT_ID/X_CLIENT_SECRET belum diset di Vercel env.' :
+  j.connected ? '✅ Connected as @'+(j.username||'justclankbot')+' · store: '+j.store+'. Auto-post aktif.' :
+  'Belum connected · store: '+j.store+'. Klik tombol di atas.';
+}).catch(()=>{document.getElementById('status').textContent='Status check gagal.'});
+</script></body></html>
