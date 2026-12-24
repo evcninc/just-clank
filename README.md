@@ -1,6 +1,11 @@
 # Just Clank — $CLANK
 
 Live: https://justclank.vercel.app/
+X: https://x.com/justclankbot (@justclankbot)
+
+Official token **Just Clank $CLANK — SOON, not launched yet.** No official
+contract address yet; any $CLANK claiming otherwise before the announcement
+on the site / X is not ours.
 
 Chat-to-launch bot backed by Clanker (v5) on Base, like clanker.world/chat:
 type `Launch Moon Cat $MOON tax 2%`, confirm, done.
