@@ -76,14 +76,14 @@ header img,.bot-head img,footer img{animation:jc-wiggle 3.6s ease-in-out infinit
 <div class="steps">
 <div class="step"><i>🤖</i><h3>Chat, not forms</h3><p>One sentence like <b>Launch Moon Cat $MOON</b> is the whole input. The bot understands name, ticker and tax.</p></div>
 <div class="step"><i>⚙️</i><h3>Backed by Clanker</h3><p>Launches run through Clanker on Base: 1B supply, ETH pair, liquidity created at launch. Just Clank is the friendly front door.</p></div>
-<div class="step"><i>💸</i><h3>80% fees to your wallet</h3><p>The wallet you enter becomes creator and earns <b>80% of the creator fees</b> from the trading tax you set (1–10%). The other <b>20%</b> goes to the Just Clank platform wallet — automatically, on every launch.</p></div>
+<div class="step"><i>💸</i><h3>80% fees to your X wallet</h3><p>Paste your X username — Just Clank finds the Clanker wallet linked to it, and that wallet becomes creator and earns <b>80% of the creator fees</b> from the trading tax you set (1–10%). The other <b>20%</b> goes to the Just Clank platform wallet — automatically, on every launch.</p></div>
 </div></section>
 
 <section id="how"><h2>How it works</h2><p class="lead">No forms, no contract code. One sentence is enough.</p>
 <div class="steps">
 <div class="step"><i>💬</i><h3>1. Type it + logo</h3><p>Write <b>Launch Moon Cat $MOON tax 2%</b> in the bot and upload your token logo (optional). Name, ticker and tax are read from your message.</p></div>
-<div class="step"><i>🧾</i><h3>2. Review the card</h3><p>Just Clank shows your logo, name, ticker, chain, tax, supply and fee wallet. Nothing is sent yet.</p></div>
-<div class="step"><i>🚀</i><h3>3. Confirm launch</h3><p>Confirm and the launch is simulated first, then sent through Clanker on Base. Creator fees split automatically: 80% your wallet · 20% Just Clank platform.</p></div>
+<div class="step"><i>🧾</i><h3>2. Review the card</h3><p>Just Clank shows your logo, name, ticker, chain, tax, supply, your X username and its Clanker wallet. Nothing is sent yet.</p></div>
+<div class="step"><i>🚀</i><h3>3. Confirm launch</h3><p>Confirm and the launch is simulated first, then sent through Clanker on Base. Creator fees split automatically: 80% your Clanker wallet · 20% Just Clank platform · limit 2 launches/day per X username.</p></div>
 </div></section>
 
 <section id="bot">
@@ -93,17 +93,18 @@ Tell me what to launch. Example:
 <b>Launch Moon Cat $MOON tax 2%</b>
 You can also upload your token logo below — it shows on the confirmation card and launches with your token.
 Defaults: Base · 1B supply · 1% buy / 1% sell tax · ETH pair · no dev buy.
-Fee split: creator 80% · Just Clank platform 20%.</div></div>
+Fee split: creator 80% · Just Clank platform 20%.
+Paste your X username below — no wallet connect. Limit: 2 launches/day per X username.</div></div>
 <div class="examples"><button data-ex="Launch Moon Cat $MOON">Moon Cat $MOON</button><button data-ex="Launch Rocket Frog $RFROG tax 3%">Rocket Frog $RFROG · 3%</button><button data-ex="Launch Just Clank $CLANK tax 2%">Just Clank $CLANK · 2%</button></div>
-<form id="f"><input id="wallet" placeholder="Your Base wallet (creator · 80% of creator fees) 0x…" autocomplete="off">
+<form id="f"><input id="xuser" placeholder="Your X username (e.g. @yourhandle) — creator wallet auto-found" autocomplete="off">
 <div class="upload" id="drop"><label for="logo">🖼 Upload token logo</label><input id="logo" type="file" accept="image/png,image/jpeg,image/webp,image/gif" hidden><img id="logoPrev" alt="Token logo preview"><div class="meta" id="logoMeta">Optional — PNG, JPG, WebP or GIF.<br>Auto-resized to 500×500 · or paste / drop the image here</div><button type="button" id="logoClear">Remove</button></div>
 <div class="line"><input id="prompt" placeholder="Launch Moon Cat $MOON tax 2%" autocomplete="off"><button>Send</button></div>
-<div class="hint">Relayer pays gas only when enabled by the operator. Never paste a private key or seed phrase — Just Clank will never ask.</div></form>
+<div class="hint">No wallet connect — your X username is enough. Limit 2 launches/day per X username. Never paste a private key or seed phrase.</div></form>
 </section>
 
 <section id="guide"><h2>How to use Just Clank</h2><p class="lead">Four steps, under a minute.</p>
 <div class="steps">
-<div class="step"><i>1️⃣</i><h3>Enter your wallet</h3><p>Paste your Base wallet (0x…) in the bot. This wallet becomes the token creator and receives 80% of the creator fees. Never paste a private key.</p></div>
+<div class="step"><i>1️⃣</i><h3>Enter your X username</h3><p>Paste your X username (e.g. @yourhandle). Just Clank finds the Clanker wallet linked to your X account — it becomes creator and receives 80% of creator fees. Limit 2 launches/day per username.</p></div>
 <div class="step"><i>2️⃣</i><h3>Type + upload logo</h3><p>Write <b>Launch + Name + $TICKER + tax</b> and tap <b>Upload token logo</b> (PNG, JPG, WebP or GIF — resized to 500×500 for you). Tax and logo are optional.</p></div>
 <div class="step"><i>3️⃣</i><h3>Check the card</h3><p>The bot replies with a card: your logo, name, ticker, Base · ETH pair, tax, 1B supply. Wrong logo or name? Change it and send again.</p></div>
 <div class="step"><i>4️⃣</i><h3>Confirm launch</h3><p>Tap <b>Confirm launch</b>. The launch is simulated first; if it passes and the relayer is enabled, your token goes live on Clanker and the bot replies with the token and transaction link.</p></div>
@@ -116,18 +117,19 @@ Fee split: creator 80% · Just Clank platform 20%.</div></div>
 <section id="faq"><h2>FAQ</h2>
 <div class="steps">
 <div class="step"><h3>Do I need ETH for gas?</h3><p>When the operator's relayer is enabled, it pays the launch gas for you. In preview mode the bot only simulates and sends nothing.</p></div>
-<div class="step"><h3>Where do creator fees go?</h3><p>Split automatically at launch: <b>80%</b> to the creator wallet you entered, <b>20%</b> to the Just Clank platform wallet <span style="word-break:break-all">0xe748b77baf396fbda20816de8bf9b303baad6630</span>. The split applies to the creator share of the tax, after Clanker's own protocol fee.</p></div>
+<div class="step"><h3>Where do creator fees go?</h3><p>Split automatically at launch: <b>80%</b> to the Clanker wallet linked to the X username you entered, <b>20%</b> to the Just Clank platform wallet <span style="word-break:break-all">0xe748b77baf396fbda20816de8bf9b303baad6630</span>. The split applies to the creator share of the tax, after Clanker's own protocol fee.</p></div>
 <div class="step"><h3>Can I change tax later?</h3><p>No — tax is set at launch, so pick it in your message (1–10%) and check the confirmation card before confirming.</p></div>
 <div class="step"><h3>Can I upload a token logo?</h3><p>Yes — tap <b>Upload token logo</b> in the bot, or paste / drop the image. PNG, JPG, WebP or GIF; it is resized to 500×500, pinned to IPFS at launch, and set as your token image on Clanker.</p></div>
 </div></section>
 
-<section id="safety"><h2>Safety first</h2><p class="lead">Your wallet stays yours. Just Clank never asks for a private key or seed phrase, simulates before sending, and the fee split is shown on the confirmation card before you confirm: creator 80% · Just Clank platform 20%.</p></section>
+<section id="safety"><h2>Safety first</h2><p class="lead">No wallet connect needed. Just Clank never asks for a private key or seed phrase, simulates before sending, and the fee split is shown on the confirmation card before you confirm: creator 80% · Just Clank platform 20%.</p></section>
 </main>
 <footer><img src="assets/logo.png" alt=""><b style="color:#fff">Just Clank</b><span>$CLANK · Chat. Clank. Launch. · Powered by Clanker on Base</span></footer>
 <script>
-const chat=document.getElementById('chat'),promptEl=document.getElementById('prompt'),walletEl=document.getElementById('wallet');
+const chat=document.getElementById('chat'),promptEl=document.getElementById('prompt'),xEl=document.getElementById('xuser');
 const logoEl=document.getElementById('logo'),logoPrev=document.getElementById('logoPrev'),logoMeta=document.getElementById('logoMeta'),logoClear=document.getElementById('logoClear'),dropEl=document.getElementById('drop');
-try{walletEl.value=localStorage.getItem('jc-wallet')||''}catch(e){}
+try{xEl.value=localStorage.getItem('jc-xuser')||''}catch(e){}
+function xHandle(){return xEl.value.trim().replace(/^https?:\/\/(www\.)?(x|twitter)\.com\//i,'').replace(/^@/,'').split(/[/?#\s]/)[0]}
 function add(text,cls){const d=document.createElement('div');d.className='msg '+cls;d.innerHTML=text;chat.appendChild(d);chat.scrollTop=chat.scrollHeight;return d}
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 let logoDataUrl='',logoName='';
@@ -168,14 +170,18 @@ const d=add(`<div class="card"><b>Ready to clank?</b>${logoRow}
 <div class="row"><span>Name</span><span>${esc(p.name)}</span></div><div class="row"><span>Ticker</span><span>$${esc(p.symbol)}</span></div>
 <div class="row"><span>Chain / pair</span><span>Base · ETH</span></div><div class="row"><span>Tax</span><span>${p.tax}% buy / ${p.tax}% sell</span></div>
 <div class="row"><span>Supply</span><span>1,000,000,000</span></div><div class="row"><span>Fee split</span><span>Creator 80% · Just Clank 20%</span></div>
+<div class="row"><span>Creator (X)</span><span id="creatorRow">Paste X username above</span></div>
 <div class="row"><span>Platform wallet</span><span title="0xe748b77baf396fbda20816de8bf9b303baad6630">0xe748…6630</span></div>
 <button id="go">Confirm launch</button></div>`,'bot');
-d.querySelector('#go').onclick=launch};
-async function launch(){const wallet=walletEl.value.trim();if(!/^0x[0-9a-fA-F]{40}$/.test(wallet))return add('Paste your Base wallet (0x…) in the wallet field first — that wallet becomes creator and receives 80% of the creator fees (20% goes to the Just Clank platform).','bot');
-try{localStorage.setItem('jc-wallet',wallet)}catch(e){}const wait=add('Clanking… simulating through Clanker first.','bot');
-try{const r=await fetch('/api/launch',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({...pending,creator:wallet})});
+d.querySelector('#go').onclick=launch;const h=xHandle();const row=d.querySelector('#creatorRow');
+if(/^[A-Za-z0-9_]{1,15}$/.test(h)){row.textContent='@'+h+' · finding Clanker wallet…';
+fetch('/api/launch',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({action:'resolve',xUsername:h})}).then(r=>r.json()).then(j=>{
+row.textContent=j.creator?('@'+h+' · '+j.creator.slice(0,6)+'…'+j.creator.slice(-4)+' · '+j.remainingToday+'/2 left today'):('@'+h+' · wallet not found yet')}).catch(()=>{row.textContent='@'+h})}};
+async function launch(){const h=xHandle();if(!/^[A-Za-z0-9_]{1,15}$/.test(h))return add('Paste your X username (e.g. @yourhandle) first — Just Clank finds the Clanker wallet linked to it. That wallet becomes creator and receives 80% of creator fees. Limit 2 launches/day per username.','bot');
+try{localStorage.setItem('jc-xuser',h)}catch(e){}const wait=add('Clanking… finding @'+esc(h)+' Clanker wallet, then simulating.','bot');
+try{const r=await fetch('/api/launch',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({...pending,xUsername:h})});
 const j=await r.json();wait.remove();
-if(j.txHash)add(`🚀 <b>Launched!</b>\nToken: ${j.token||'confirming…'}${j.image?'\nLogo: '+esc(j.image):''}\nTx: <a target="_blank" href="https://basescan.org/tx/${j.txHash}">${j.txHash}</a>`,'bot');
+if(j.txHash)add(`🚀 <b>Launched!</b>\nToken: ${j.token||'confirming…'}\nCreator: @${esc(h)} ${j.creator||''} · ${j.remainingToday??''}/2 left today${j.image?'\nLogo: '+esc(j.image):''}\nTx: <a target="_blank" href="https://basescan.org/tx/${j.txHash}">${j.txHash}</a>`,'bot');
 else if(j.simulated)add(`✅ Simulation passed for <b>${esc(pending.name)} $${esc(pending.symbol)}</b>${pending.imageBase64?' with your uploaded logo 🖼':''}.\n${esc(j.message||'')}`,'bot');
 else add('⚠️ '+(j.message||j.error||'Launch failed. Nothing was sent.'),'bot');
 }catch(e){wait.remove();add('⚠️ Backend not connected in this preview. Nothing was sent.','bot')}}
