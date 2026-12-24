@@ -150,6 +150,19 @@ export function normalizeHandle(raw) {
   return /^[A-Za-z0-9_]{1,15}$/.test(h) ? h : null;
 }
 
+// The X numeric id is what Clanker's indexer uses to display the Creator
+// as @username instead of the relayer wallet that sent the tx. Bot launches
+// carry context {platform:'twitter', id:<twitterId>}; we must do the same.
+async function fetchTwitterId(handle) {
+  try {
+    const r = await fetch('https://www.clanker.world/api/search-creator?platform=twitter&limit=5&q=' + encodeURIComponent(handle), { signal: AbortSignal.timeout(15000) });
+    if (!r.ok) return null;
+    const j = await r.json().catch(() => ({}));
+    const user = (j.users || []).find(u => (u.username || '').toLowerCase() === handle.toLowerCase());
+    return user?.twitterId ? String(user.twitterId) : null;
+  } catch { return null; }
+}
+
 async function resolveXWallet(handle) {
   // 1) Official route: POST /api/x-wallet (needs user auth). Returns the
   //    wallet Clanker made for the account, or the wallet they linked —
@@ -165,7 +178,7 @@ async function resolveXWallet(handle) {
     if (r.ok) {
       const j = await r.json().catch(() => ({}));
       const addr = j.address || j.wallet || j.walletAddress || j.data?.address || j.data?.wallet;
-      if (isAddress(addr || '')) return { creator: addr, source: 'clanker-x-wallet' };
+      if (isAddress(addr || '')) return { creator: addr, twitterId: await fetchTwitterId(handle), source: 'clanker-x-wallet' };
     }
     if (r.status === 404) return { error: `X account @${handle} was not found, or it has no Clanker wallet yet. Connect X once at clanker.world, then try again.` };
     // fall through to public lookup on auth/other errors
@@ -184,12 +197,12 @@ async function resolveXWallet(handle) {
         const cands = [t.admin,
           ...((t.extensions?.fees?.recipients || []).map(x => x.recipient || x.admin))];
         for (const c of cands) {
-          if (isAddress(c || '') && !/^0x0{38}dead$/i.test(c) && c.toLowerCase() !== PLATFORM_WALLET)
+          if (isAddress(c || '') && !/^0x0{36}dead$/i.test(c) && !/^0x0{40}$/.test(c) && c.toLowerCase() !== PLATFORM_WALLET)
             counts.set(c, (counts.get(c) || 0) + 1);
         }
       }
       const best = [...counts.entries()].sort((a, b) => b[1] - a[1])[0];
-      if (best) return { creator: best[0], source: 'clanker-public-history' };
+      if (best) return { creator: best[0], twitterId: user.twitterId ? String(user.twitterId) : null, source: 'clanker-public-history' };
       return { error: `@${handle} exists, but no Clanker wallet is linked to it yet. Connect X once at clanker.world (that creates your Clanker wallet), then launch here. Nothing was sent.` };
     }
   } catch (e) { /* handled below */ }
@@ -305,7 +318,11 @@ export default async function handler(req, res) {
     // Fee split: platform (integrator) 20% of creator share, creator 80%.
     integrator: { address: PLATFORM_WALLET, share: PLATFORM_FEE_SHARE },
     metadata: { description: `Launched by @${handle} by chat with Just Clank, powered by Clanker on Base.`, socialMediaUrls: [{ platform: 'twitter', url: `https://x.com/${handle}` }] },
-    context: { interface: 'Just Clank' },
+    // Creator identity: platform+id make Clanker display Creator as the
+    // user's @username (like its own bot), not the relayer wallet.
+    context: resolved.twitterId
+      ? { interface: 'Just Clank', platform: 'twitter', messageId: 'https://www.justclank.xyz/#bot', id: resolved.twitterId }
+      : { interface: 'Just Clank' },
   };
 
   if (!enabled) {
