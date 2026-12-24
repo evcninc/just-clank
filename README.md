@@ -77,7 +77,9 @@ no user keys ever requested. Keep the relayer balance low and rotate if leaked.
 
 ## Market / launch history
 Every successful launch is recorded in Upstash KV (`justclank:launches`,
-capped at 200) and shown in the **Market** section on the homepage,
+capped at 200) and shown on the **Market** page (`#market`; each menu —
+Home, $JCLANK, Market, About, How it works, Bot, Guide, FAQ — is its own
+page via hash routing, only one shown at a time),
 newest first — logo, name, ticker, launcher X handle, tax, contract
 address, and a **Trade on Clanker** button per token
 (`https://clanker.world/clanker/<token>`). Read API: `GET /api/market`.
