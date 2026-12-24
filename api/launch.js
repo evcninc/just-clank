@@ -21,6 +21,7 @@
 //                        Upstash KV (KV_REST_API_URL/KV_REST_API_TOKEN).
 //                        Missing/failed posting never fails a launch.
 import { postToX } from './_x.js';
+import { recordLaunch } from './_market.js';
 import { createPublicClient, createWalletClient, fallback, http, isAddress } from 'viem';
 import { base } from 'viem/chains';
 import { privateKeyToAccount } from 'viem/accounts';
@@ -214,6 +215,9 @@ function releaseToday(handle) {
 // --- Auto-post to X (@justclankbot) after a successful launch ----------
 // OAuth 2.0 user context (see api/_x.js + api/x-connect.js).
 async function postLaunchToX({ name, symbol, handle, tokenAddress }) {
+  // EL decided against paid X API credits (2026-12-25): auto-post stays off
+  // unless the operator explicitly sets X_AUTOPOST_ENABLED=true.
+  if (process.env.X_AUTOPOST_ENABLED !== 'true') return { posted: false, skipped: 'Auto-post off (X_AUTOPOST_ENABLED not set).' };
   const safeName = String(name).replace(/[@#]/g, '').trim().slice(0, 60);
   const text = [
     '🚀 New launch on Just Clank!',
@@ -335,11 +339,15 @@ export default async function handler(req, res) {
     const { txHash, expectedAddress, waitForTransaction } = deployed;
     const result = await waitForTransaction();
     const tokenAddress = result?.address || expectedAddress || null;
+    // Record in Market history (KV); a recording failure never fails the launch.
+    const marketSaved = tokenAddress
+      ? await recordLaunch({ name, symbol, handle, creator, token: tokenAddress, txHash, image, tax }).catch(() => false)
+      : false;
     // Auto-post to X; a posting failure never fails the launch itself.
     const xPost = tokenAddress
       ? await postLaunchToX({ name, symbol, handle, tokenAddress }).catch(e => ({ posted: false, error: String(e.message || e).slice(0, 160) }))
       : { posted: false, skipped: 'Token address not known yet.' };
-    return res.status(200).json({ xUsername: handle, creator, remainingToday: Math.max(0, DAILY_LIMIT - usedToday(handle)), dailyLimit: DAILY_LIMIT, txHash, token: tokenAddress, ...(image ? { image } : {}), xPost, feeSplit: { creatorPercent: 80, platformPercent: PLATFORM_FEE_SHARE, platformWallet: PLATFORM_WALLET } });
+    return res.status(200).json({ xUsername: handle, creator, remainingToday: Math.max(0, DAILY_LIMIT - usedToday(handle)), dailyLimit: DAILY_LIMIT, txHash, token: tokenAddress, marketSaved, ...(image ? { image } : {}), xPost, feeSplit: { creatorPercent: 80, platformPercent: PLATFORM_FEE_SHARE, platformWallet: PLATFORM_WALLET } });
   } catch (e) {
     releaseToday(handle);
     // Never echo env/secrets; SDK errors are safe to summarize.
