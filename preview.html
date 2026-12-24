@@ -251,8 +251,8 @@ logoMeta.innerHTML='Optional — PNG, JPG, WebP or GIF.<br>Auto-resized to 500×
 ['dragleave','drop'].forEach(ev=>dropEl.addEventListener(ev,e=>{e.preventDefault();dropEl.classList.remove('drag')}));
 dropEl.addEventListener('drop',e=>setLogo(e.dataTransfer.files[0]));
 document.getElementById('f').addEventListener('paste',e=>{const f=[...(e.clipboardData?.files||[])].find(f=>f.type.startsWith('image/'));if(f)setLogo(f)});
-function parse(t){let tax=1;const tm=t.match(/tax\s*([0-9]+(?:\.[0-9]+)?)\s*%/i);if(tm)tax=parseFloat(tm[1]);
-const sm=t.match(/\$([A-Za-z0-9]{2,10})/);let name=t.replace(/^(launch|create|deploy|make)\s+/i,'').replace(/\$[A-Za-z0-9]+/,'').replace(/tax\s*[0-9.]+\s*%/i,'').trim();
+function parse(t){let tax=1,s=t;const tp=[/\b(?:tax|fee)\s*[:=]?\s*([0-9]+(?:\.[0-9]+)?)\s*(?:%|percent\b)?/i,/([0-9]+(?:\.[0-9]+)?)\s*%\s*(?:tax|fee)\b/i];for(const re of tp){const m=s.match(re);if(m){tax=parseFloat(m[1]);s=s.replace(re,' ');break}}
+const sm=s.match(/\$([A-Za-z0-9]{2,10})/);let name=s.replace(/^\s*(launch|create|deploy|make)\b\s*/i,'').replace(/\$[A-Za-z0-9]+/,'').replace(/\s+/g,' ').replace(/^[\s,;:\-\u2013\u2014]+|[\s,;:\-\u2013\u2014]+$/g,'').trim();
 const symbol=sm?sm[1].toUpperCase():name.replace(/[^A-Za-z0-9]/g,'').slice(0,10).toUpperCase();return{name,symbol,tax}}
 let pending=null;
 document.querySelectorAll('[data-ex]').forEach(b=>b.onclick=()=>{promptEl.value=b.dataset.ex;promptEl.focus()});
