@@ -210,7 +210,7 @@ export default async function handler(req, res) {
     buyFee: tax, sellFee: tax,
     // Fee split: platform (integrator) 20% of creator share, creator 80%.
     integrator: { address: PLATFORM_WALLET, share: PLATFORM_FEE_SHARE },
-    metadata: { description: `${name} — launched by @${handle} by chat with Just Clank, powered by Clanker on Base.`, socialMediaUrls: [`https://x.com/${handle}`] },
+    metadata: { description: `${name} — launched by @${handle} by chat with Just Clank, powered by Clanker on Base.`, socialMediaUrls: [{ platform: 'twitter', url: `https://x.com/${handle}` }] },
     context: { interface: 'Just Clank' },
   };
 
@@ -226,9 +226,17 @@ export default async function handler(req, res) {
     }
   }
 
+  const account = privateKeyToAccount(key.startsWith('0x') ? key : '0x' + key);
+  // Simulate first so config errors are caught before any broadcast/quota.
+  try {
+    const simClanker = new Clanker({ publicClient });
+    const sim = await simClanker.deploySimulate(token, { account: account.address });
+    if (sim?.error) return res.status(200).json({ message: 'Launch simulation failed, nothing was sent: ' + String(sim.error.message || sim.error).slice(0, 300) });
+  } catch (e) {
+    return res.status(200).json({ message: 'Launch simulation failed, nothing was sent: ' + String(e.message || e).slice(0, 300) });
+  }
   reserveToday(handle);
   try {
-    const account = privateKeyToAccount(key.startsWith('0x') ? key : '0x' + key);
     const wallet = createWalletClient({ account, chain: base, transport: http(rpc) });
     const clanker = new Clanker({ wallet, publicClient });
     const { txHash, expectedAddress, waitForTransaction, error } = await clanker.deploy(token);
