@@ -16,7 +16,10 @@ type `Launch Moon Cat $MOON tax 2%`, confirm, done.
 - Backend relayer: `api/launch.js` (Vercel serverless, `clanker-sdk/v5` + viem;
   validates the uploaded logo server-side and pins it to IPFS via Pinata at
   live launch, then passes `image: ipfs://…` to Clanker)
-- No wallet connect: the user pastes only their **X username**. The backend
+- No wallet connect here: the user pastes only their **X username**, but
+  **their X account must be connected to Clanker first** (once, at
+  clanker.world) — an X account not linked to a Clanker wallet cannot launch.
+  The backend
   resolves the Clanker wallet linked to that X account (official
   `POST /api/x-wallet` when `CLANKER_USER_AUTH_TOKEN` is set; otherwise the
   public `search-creator` history) and that wallet becomes creator.
