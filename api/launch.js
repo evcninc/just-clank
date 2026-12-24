@@ -245,7 +245,21 @@ export default async function handler(req, res) {
   const ip = req.headers['x-forwarded-for']?.split(',')[0] || 'unknown';
   if (req.body?.action !== 'resolve' && limited(ip)) return res.status(429).json({ message: 'Rate limit: max 5 launches/hour. Try later.' });
 
-  const { name, symbol, tax = 1, xUsername, imageBase64, action } = req.body || {};
+  const { name: rawName, symbol, tax: rawTax = 1, xUsername, imageBase64, action } = req.body || {};
+  // Guard: never let a "tax N" phrase become part of the token name
+  // (e.g. "Clankmas tax 3" typed without "%"). Strip it server-side too,
+  // and adopt the extracted value when tax was left at the default.
+  let name = typeof rawName === 'string' ? rawName.trim() : rawName;
+  let tax = rawTax;
+  if (typeof name === 'string') {
+    const tm = name.match(/\b(?:tax|fee)\s*[:=]?\s*([0-9]+(?:\.[0-9]+)?)\s*(?:%|percent\b)?/i)
+      || name.match(/([0-9]+(?:\.[0-9]+)?)\s*%\s*(?:tax|fee)\b/i);
+    if (tm) {
+      const extracted = parseFloat(tm[1]);
+      name = name.replace(tm[0], ' ').replace(/\s+/g, ' ').replace(/^[\s,;:\-\u2013\u2014]+|[\s,;:\-\u2013\u2014]+$/g, '').trim();
+      if (tax === 1) tax = extracted;
+    }
+  }
   const handle = normalizeHandle(xUsername);
   if (!handle) return res.status(400).json({ message: 'Paste a valid X username (e.g. @yourhandle).' });
   const remainingToday = Math.max(0, DAILY_LIMIT - usedToday(handle));
