@@ -13,13 +13,14 @@
 //                        live launch (Clanker takes an ipfs:// image URL).
 //                        Without it, a launch WITH a logo is stopped rather
 //                        than silently going live without the logo.
-//   X_API_KEY, X_API_SECRET, X_ACCESS_TOKEN, X_ACCESS_TOKEN_SECRET
-//                        optional OAuth 1.0a user-context credentials for
-//                        @justclankbot (X developer app, Read and Write).
-//                        When all four are set, every successful launch is
-//                        auto-posted to X. Missing/failed posting never
-//                        fails or rolls back a launch.
-import { createHmac, randomBytes } from 'node:crypto';
+//   X_CLIENT_ID, X_CLIENT_SECRET
+//                        OAuth 2.0 confidential client for @justclankbot
+//                        auto-post (apps created after 2026-12-01 have no
+//                        OAuth 1.0a). Operator connects once at
+//                        /connect-x.html; tokens are stored encrypted in
+//                        Upstash KV (KV_REST_API_URL/KV_REST_API_TOKEN).
+//                        Missing/failed posting never fails a launch.
+import { postToX } from './_x.js';
 import { createPublicClient, createWalletClient, fallback, http, isAddress } from 'viem';
 import { base } from 'viem/chains';
 import { privateKeyToAccount } from 'viem/accounts';
@@ -211,19 +212,8 @@ function releaseToday(handle) {
 }
 
 // --- Auto-post to X (@justclankbot) after a successful launch ----------
-// X API v2 POST /2/tweets signed with OAuth 1.0a user context (HMAC-SHA1),
-// no extra dependency. All four env vars must be set; the access token must
-// belong to @justclankbot and the app permission must be Read and Write.
-const pct = s => encodeURIComponent(s).replace(/[!*'()]/g, c => '%' + c.charCodeAt(0).toString(16).toUpperCase());
+// OAuth 2.0 user context (see api/_x.js + api/x-connect.js).
 async function postLaunchToX({ name, symbol, handle, tokenAddress }) {
-  const consumerKey = String(process.env.X_API_KEY || '').trim();
-  const consumerSecret = String(process.env.X_API_SECRET || '').trim();
-  const accessToken = String(process.env.X_ACCESS_TOKEN || '').trim();
-  const accessSecret = String(process.env.X_ACCESS_TOKEN_SECRET || '').trim();
-  if (!consumerKey || !consumerSecret || !accessToken || !accessSecret) {
-    return { posted: false, skipped: 'X auto-post not configured (set X_API_KEY, X_API_SECRET, X_ACCESS_TOKEN, X_ACCESS_TOKEN_SECRET in Vercel env).' };
-  }
-  // Strip @/# from the user-chosen name so it cannot mention/hijack accounts.
   const safeName = String(name).replace(/[@#]/g, '').trim().slice(0, 60);
   const text = [
     '🚀 New launch on Just Clank!',
@@ -236,34 +226,7 @@ async function postLaunchToX({ name, symbol, handle, tokenAddress }) {
     '',
     'Chat. Clank. Launch. — justclank.xyz',
   ].join('\n').slice(0, 280);
-  const url = 'https://api.x.com/2/tweets';
-  const oauth = {
-    oauth_consumer_key: consumerKey,
-    oauth_nonce: randomBytes(16).toString('hex'),
-    oauth_signature_method: 'HMAC-SHA1',
-    oauth_timestamp: String(Math.floor(Date.now() / 1000)),
-    oauth_token: accessToken,
-    oauth_version: '1.0',
-  };
-  const paramString = Object.keys(oauth).sort().map(k => pct(k) + '=' + pct(oauth[k])).join('&');
-  const baseString = ['POST', pct(url), pct(paramString)].join('&');
-  const signingKey = pct(consumerSecret) + '&' + pct(accessSecret);
-  oauth.oauth_signature = createHmac('sha1', signingKey).update(baseString).digest('base64');
-  const authHeader = 'OAuth ' + Object.keys(oauth).sort().map(k => pct(k) + '="' + pct(oauth[k]) + '"').join(', ');
-  try {
-    const r = await fetch(url, {
-      method: 'POST',
-      headers: { authorization: authHeader, 'content-type': 'application/json' },
-      body: JSON.stringify({ text }),
-      signal: AbortSignal.timeout(15000),
-    });
-    const j = await r.json().catch(() => ({}));
-    if (!r.ok) return { posted: false, error: 'X post failed (' + r.status + '): ' + String(j?.detail || j?.title || j?.errors?.[0]?.message || 'unknown').slice(0, 160) };
-    const id = j?.data?.id || null;
-    return { posted: true, id, url: id ? 'https://x.com/justclankbot/status/' + id : null };
-  } catch (e) {
-    return { posted: false, error: 'X post error: ' + String(e.message || e).slice(0, 160) };
-  }
+  return postToX(text);
 }
 
 const hits = new Map(); // best-effort per-instance rate limit
