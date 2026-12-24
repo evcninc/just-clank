@@ -39,18 +39,38 @@ function parseLogo(dataUrl) {
 }
 
 async function pinLogoToIpfs(logo) {
+  const jwt = String(process.env.PINATA_JWT || '').trim().replace(/^Bearer\s+/i, '');
+  const filename = 'just-clank-token-logo.' + logo.ext;
+  // Pinata V3 API (current keys: Files=Write). The legacy pinFileToIPFS
+  // endpoint rejects V3-scoped keys with 403, so try V3 first.
   const form = new FormData();
-  form.append('file', new Blob([logo.buf], { type: logo.mime }), 'just-clank-token-logo.' + logo.ext);
-  form.append('pinataMetadata', JSON.stringify({ name: 'just-clank-token-logo' }));
-  const r = await fetch('https://api.pinata.cloud/pinning/pinFileToIPFS', {
+  form.append('file', new Blob([logo.buf], { type: logo.mime }), filename);
+  form.append('network', 'public');
+  form.append('name', filename);
+  const r = await fetch('https://uploads.pinata.cloud/v3/files', {
     method: 'POST',
-    headers: { Authorization: 'Bearer ' + process.env.PINATA_JWT },
+    headers: { Authorization: 'Bearer ' + jwt },
     body: form,
   });
-  if (!r.ok) throw new Error('Logo upload to IPFS failed (' + r.status + '). Nothing was sent.');
-  const j = await r.json();
-  if (!j.IpfsHash) throw new Error('Logo upload to IPFS returned no hash. Nothing was sent.');
-  return 'ipfs://' + j.IpfsHash;
+  if (r.ok) {
+    const j = await r.json().catch(() => ({}));
+    const cid = j?.data?.cid || j?.cid || j?.IpfsHash;
+    if (cid) return 'ipfs://' + cid;
+    throw new Error('Logo upload to IPFS returned no hash. Nothing was sent.');
+  }
+  // Fallback: legacy endpoint for old-style keys.
+  const legacy = new FormData();
+  legacy.append('file', new Blob([logo.buf], { type: logo.mime }), filename);
+  legacy.append('pinataMetadata', JSON.stringify({ name: 'just-clank-token-logo' }));
+  const r2 = await fetch('https://api.pinata.cloud/pinning/pinFileToIPFS', {
+    method: 'POST',
+    headers: { Authorization: 'Bearer ' + jwt },
+    body: legacy,
+  });
+  if (!r2.ok) throw new Error('Logo upload to IPFS failed (' + r.status + '/' + r2.status + '). Check PINATA_JWT is the full JWT and the key has Files=Write. Nothing was sent.');
+  const j2 = await r2.json().catch(() => ({}));
+  if (!j2.IpfsHash) throw new Error('Logo upload to IPFS returned no hash. Nothing was sent.');
+  return 'ipfs://' + j2.IpfsHash;
 }
 
 const hits = new Map(); // best-effort per-instance rate limit
