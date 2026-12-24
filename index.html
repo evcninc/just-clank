@@ -196,4 +196,14 @@ if(j.txHash)add(`🚀 <b>Launched!</b>\nToken: ${j.token||'confirming…'}\nCrea
 else if(j.simulated)add(`✅ Simulation passed for <b>${esc(pending.name)} $${esc(pending.symbol)}</b>${pending.imageBase64?' with your uploaded logo 🖼':''}.\n${esc(j.message||'')}`,'bot');
 else add('⚠️ '+(j.message||j.error||'Launch failed. Nothing was sent.'),'bot');
 }catch(e){wait.remove();add('⚠️ Backend not connected in this preview. Nothing was sent.','bot')}}
+</script><script>
+// X OAuth callback (registered redirect URI is the homepage): exchange the
+// one-time code server-side, then clean the URL. Operator connect flow only.
+(function(){var q=new URLSearchParams(location.search);var code=q.get('code'),state=q.get('state');
+if(!code||!state)return;history.replaceState({},'',location.pathname);
+fetch('/api/x-connect',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({code:code,state:state})})
+.then(function(r){return r.json()}).then(function(j){
+ var d=document.createElement('div');d.style.cssText='position:fixed;inset:auto 16px 16px 16px;z-index:99;background:#1e0b38;color:#f3eaff;border:1px solid #7c3aed;border-radius:14px;padding:16px;white-space:pre-wrap;word-break:break-all';
+ d.textContent=(j.ok?'✅ ':'⚠️ ')+(j.message||'X connect finished.')+(j.refreshToken?'\n\nX_REFRESH_TOKEN (paste into Vercel env, then redeploy):\n'+j.refreshToken:'');
+ document.body.appendChild(d);}).catch(function(){});})();
 </script></body></html>
