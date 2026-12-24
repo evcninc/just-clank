@@ -192,7 +192,7 @@ async function launch(){const h=xHandle();if(!/^[A-Za-z0-9_]{1,15}$/.test(h))ret
 try{localStorage.setItem('jc-xuser',h)}catch(e){}const wait=add('Clanking… finding @'+esc(h)+' Clanker wallet, then simulating.','bot');
 try{const r=await fetch('/api/launch',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({...pending,xUsername:h})});
 const j=await r.json();wait.remove();
-if(j.txHash)add(`🚀 <b>Launched!</b>\nToken: ${j.token||'confirming…'}\nCreator: @${esc(h)} ${j.creator||''} · ${j.remainingToday??''}/2 left today${j.image?'\nLogo: '+esc(j.image):''}\nTx: <a target="_blank" href="https://basescan.org/tx/${j.txHash}">${j.txHash}</a>`,'bot');
+if(j.txHash)add(`🚀 <b>Launched!</b>\nToken: ${j.token||'confirming…'}\nCreator: @${esc(h)} ${j.creator||''} · ${j.remainingToday??''}/2 left today${j.image?'\nLogo: '+esc(j.image):''}${j.xPost?.url?'\nPosted on X: <a target="_blank" href="'+esc(j.xPost.url)+'">'+esc(j.xPost.url)+'</a>':''}\nTx: <a target="_blank" href="https://basescan.org/tx/${j.txHash}">${j.txHash}</a>`,'bot');
 else if(j.simulated)add(`✅ Simulation passed for <b>${esc(pending.name)} $${esc(pending.symbol)}</b>${pending.imageBase64?' with your uploaded logo 🖼':''}.\n${esc(j.message||'')}`,'bot');
 else add('⚠️ '+(j.message||j.error||'Launch failed. Nothing was sent.'),'bot');
 }catch(e){wait.remove();add('⚠️ Backend not connected in this preview. Nothing was sent.','bot')}}
