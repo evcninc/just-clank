@@ -45,7 +45,26 @@ type `Launch Moon Cat $MOON tax 2%`, confirm, done.
      user token so the backend can resolve/create a Clanker wallet for any
      X handle via `POST /api/x-wallet`. Without it, only handles that
      already launched a token can be resolved publicly.
+   - `X_API_KEY`, `X_API_SECRET`, `X_ACCESS_TOKEN`,
+     `X_ACCESS_TOKEN_SECRET` (optional, for auto-post) — OAuth 1.0a
+     user-context credentials for @justclankbot. When all four are set,
+     every successful launch is auto-posted to X by @justclankbot
+     (token name/$ticker, launched by @creator, CA, Clanker trade link).
+     A posting failure never fails or rolls back a launch.
 4. Redeploy. Without those env vars the bot runs simulate-only and broadcasts nothing.
+
+## Auto-post to X (operator setup)
+1. Log in to X as @justclankbot, then go to developer.x.com and create a
+   Project + App (Free tier is enough for posting).
+2. In the app: Settings → User authentication settings → enable OAuth 1.0a,
+   App permissions: **Read and Write** (callback/website can be
+   https://www.justclank.xyz/).
+3. Keys and tokens → generate **API Key and Secret** and **Access Token and
+   Secret** (regenerate the access token AFTER setting Read and Write, or it
+   stays read-only and posting fails with 403).
+4. Put the four values in Vercel env as `X_API_KEY`, `X_API_SECRET`,
+   `X_ACCESS_TOKEN`, `X_ACCESS_TOKEN_SECRET` (Secret type), then redeploy.
+   Never paste them in chat/repo/browser.
 
 Safety: limit 2 launches/day per X username + 5/hour/IP (best-effort), strict input validation, no dev buy,
 no user keys ever requested. Keep the relayer balance low and rotate if leaked.
