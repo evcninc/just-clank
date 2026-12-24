@@ -1,10 +1,10 @@
-# Just Clank — $CLANK
+# Just Clank — $JCLANK
 
 Live: https://www.justclank.xyz/
 X: https://x.com/justclankbot (@justclankbot)
 
-Official token **Just Clank $CLANK — SOON, not launched yet.** No official
-contract address yet; any $CLANK claiming otherwise before the announcement
+Official token **Just Clank $JCLANK — SOON, not launched yet.** No official
+contract address yet; any $JCLANK claiming otherwise before the announcement
 on the site / X is not ours.
 
 Chat-to-launch bot backed by Clanker (v5) on Base, like clanker.world/chat:
