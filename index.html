@@ -1,0 +1,182 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Just Clank — Chat. Clank. Launch.</title><meta name="description" content="Just Clank $CLANK: launch a token on Base through Clanker by chat. Type a name, confirm, done.">
+<link rel="canonical" href="https://justclank.vercel.app/">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Just Clank"><meta property="og:title" content="Just Clank — Chat. Clank. Launch."><meta property="og:description" content="Just Clank $CLANK: launch a token on Base through Clanker by chat. Type a name, confirm, done."><meta property="og:url" content="https://justclank.vercel.app/"><meta property="og:image" content="https://justclank.vercel.app/assets/logo.png">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Just Clank — Chat. Clank. Launch."><meta name="twitter:description" content="Just Clank $CLANK: launch a token on Base through Clanker by chat. Type a name, confirm, done."><meta name="twitter:image" content="https://justclank.vercel.app/assets/logo.png">
+<link rel="icon" href="assets/logo.png"><style>
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;font-family:Inter,system-ui,-apple-system,sans-serif;background:#0b0618;color:#f2efff}
+a{color:#c4a6ff}header{display:flex;align-items:center;gap:12px;padding:14px 22px;border-bottom:1px solid #2a1b4d;position:sticky;top:0;background:#0b0618ee;backdrop-filter:blur(8px);z-index:5}
+header img{width:46px;height:46px;border-radius:12px;background:#fff;object-fit:cover}header b{font-size:20px}.tag{color:#b39dff;font-size:13px}
+nav{margin-left:auto;display:flex;gap:18px;align-items:center}nav a{color:#d8ccff;text-decoration:none;font-size:15px}
+.cta{background:#7c3aed;color:#fff!important;padding:10px 16px;border-radius:12px;font-weight:700}
+main{max-width:1060px;margin:0 auto;padding:0 18px}
+.hero{display:grid;grid-template-columns:1.15fr .85fr;gap:34px;align-items:center;padding:56px 0 40px}
+@media(max-width:760px){.hero{grid-template-columns:1fr}nav a:not(.cta){display:none}}
+h1{font-size:clamp(40px,6.5vw,68px);line-height:1.02;margin:14px 0}h1 span{color:#a78bfa}
+.pill{display:inline-block;border:1px solid #4c2d8f;color:#cdb8ff;padding:7px 13px;border-radius:99px;font-size:13px}
+.sub{color:#c9bdf2;font-size:18px;line-height:1.55}.btns{display:flex;gap:12px;margin-top:24px;flex-wrap:wrap}
+.btn{background:#7c3aed;color:#fff;padding:14px 22px;border-radius:14px;font-weight:800;text-decoration:none}.btn.ghost{background:#170d33;border:1px solid #4c2d8f}
+.hero-logo{background:#fff;border-radius:28px;padding:18px;box-shadow:0 24px 70px #7c3aed55}.hero-logo img{width:100%;display:block;border-radius:18px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:10px 0 54px}@media(max-width:760px){.stats{grid-template-columns:repeat(2,1fr)}}
+.stat{background:#150b30;border:1px solid #2f1d5e;border-radius:16px;padding:16px}.stat b{font-size:20px;display:block}.stat span{color:#a794e0;font-size:13px}
+h2{font-size:32px;margin:0 0 8px}.lead{color:#c9bdf2;margin:0 0 22px}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:56px}@media(max-width:760px){.steps{grid-template-columns:1fr}}
+.step{background:#150b30;border:1px solid #2f1d5e;border-radius:18px;padding:20px}.step i{font-style:normal;font-size:26px}.step p{color:#c9bdf2;line-height:1.55}
+#bot{background:#120826;border:1px solid #3b2378;border-radius:24px;padding:22px;margin-bottom:56px}
+.bot-head{display:flex;gap:12px;align-items:center;margin-bottom:16px}.bot-head img{width:52px;height:52px;border-radius:14px;background:#fff;object-fit:cover}
+#chat{display:flex;flex-direction:column;gap:14px;max-height:520px;overflow:auto;padding-right:4px}
+.msg{max-width:88%;padding:14px 16px;border-radius:18px;line-height:1.5;white-space:pre-wrap;word-break:break-word}
+.bot{background:#1d0f42;border:1px solid #3b2378;align-self:flex-start;border-bottom-left-radius:4px}.me{background:#7c3aed;align-self:flex-end;border-bottom-right-radius:4px}
+.card{background:#0d0620;border:1px solid #4c2d8f;border-radius:16px;padding:16px}.row{display:flex;justify-content:space-between;gap:12px;padding:6px 0;color:#b8a6ea}.row span:last-child{color:#fff;text-align:right}
+button{background:#7c3aed;color:#fff;border:0;border-radius:12px;padding:12px 18px;font-weight:700;cursor:pointer}button:disabled{opacity:.5}
+.examples{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}.examples button{background:#1d0f42;border:1px solid #4c2d8f;font-weight:500}
+form{display:flex;flex-direction:column;gap:8px}input{background:#0d0620;border:1px solid #4c2d8f;color:#fff;border-radius:12px;padding:14px;font-size:16px;width:100%}
+.line{display:flex;gap:8px}.line input{flex:1}.hint{color:#8d7cc4;font-size:12px;text-align:center}
+.upload{display:flex;gap:10px;align-items:center;background:#0d0620;border:1px dashed #4c2d8f;border-radius:12px;padding:10px 12px}
+.upload.drag{border-color:#a78bfa;background:#1d0f42}
+.upload label{background:#1d0f42;border:1px solid #4c2d8f;color:#fff;border-radius:10px;padding:10px 14px;font-weight:700;cursor:pointer;white-space:nowrap}
+.upload img{width:52px;height:52px;border-radius:12px;object-fit:cover;background:#fff;display:none}
+.upload .meta{color:#b8a6ea;font-size:13px;line-height:1.4;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.upload button{margin-left:auto;padding:8px 12px;background:#2a1b4d;display:none}
+.card-logo{display:inline-flex;gap:10px;align-items:center}.card-logo img{width:64px;height:64px;border-radius:14px;object-fit:cover;background:#fff}
+@media(max-width:560px){.upload{flex-wrap:wrap}.upload button{margin-left:0}}
+footer{border-top:1px solid #2a1b4d;padding:28px 22px;color:#a794e0;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+footer img{width:34px;height:34px;border-radius:9px;background:#fff;object-fit:cover}
+/* Animated robot logo: gentle sway + blinking eyes (hero) */
+@keyframes jc-sway{0%,100%{transform:rotate(-1.6deg) translateY(0)}50%{transform:rotate(1.6deg) translateY(-7px)}}
+@keyframes jc-wiggle{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg) translateY(-2px)}}
+@keyframes jc-blink{0%,88%,94%,100%{opacity:0;transform:scaleY(.15)}90%,92%,96%,98%{opacity:1;transform:scaleY(1)}}
+.hero-logo{animation:jc-sway 3.6s ease-in-out infinite;transform-origin:50% 85%}
+.robot-wrap{position:relative;line-height:0}
+.robot-wrap .eye{position:absolute;background:#2b113b;border-bottom:3px solid #e8d9ae;border-radius:45%;opacity:0;pointer-events:none;animation:jc-blink 4.4s ease-in-out infinite;transform-origin:center}
+.robot-wrap .eye-l{left:41.8%;top:39.8%;width:11.8%;height:15.2%;rotate:-4deg}
+.robot-wrap .eye-r{left:61.9%;top:36.1%;width:11.6%;height:15.1%;rotate:-4deg}
+header img,.bot-head img,footer img{animation:jc-wiggle 3.6s ease-in-out infinite;transform-origin:50% 85%}
+@media(prefers-reduced-motion:reduce){.hero-logo,header img,.bot-head img,footer img,.robot-wrap .eye{animation:none}}
+</style></head><body>
+<header><img src="assets/logo.png" alt="Just Clank logo"><div><b>Just Clank</b><div class="tag">$CLANK · powered by Clanker on Base</div></div>
+<nav><a href="#about">About</a><a href="#how">How it works</a><a href="#bot">Bot</a><a href="#faq">FAQ</a><a class="cta" href="#bot">Launch a token</a></nav></header>
+<main>
+<section class="hero"><div>
+<span class="pill">🤖 Chat-to-launch · Base · Clanker</span>
+<h1>Chat. Clank.<br><span>Launch.</span></h1>
+<p class="sub">Type a token name in the bot below. Just Clank prepares the launch through Clanker — you review the card and confirm before anything is sent.</p>
+<div class="btns"><a class="btn" href="#bot">Try the bot</a><a class="btn ghost" href="#how">How it works</a></div>
+</div><div class="hero-logo"><div class="robot-wrap"><img src="assets/logo.png" alt="Just Clank robot logo"><span class="eye eye-l"></span><span class="eye eye-r"></span></div></div></section>
+
+<section class="stats">
+<div class="stat"><b>Base</b><span>Network</span></div>
+<div class="stat"><b>1B</b><span>Token supply</span></div>
+<div class="stat"><b>1–10%</b><span>Buy / sell tax</span></div>
+<div class="stat"><b>ETH</b><span>Trading pair</span></div>
+</section>
+
+<section id="about"><h2>What is Just Clank?</h2>
+<p class="lead" style="font-size:17px;line-height:1.65">Just Clank is a chat bot that launches tokens on <b style="color:#fff">Base</b> through <b style="color:#fff">Clanker</b>. Instead of filling long forms or writing contract code, you just tell the bot a token name and ticker in one sentence. Just Clank reads your message, prepares the launch with safe defaults, shows you a confirmation card, and — only after you confirm — sends it through Clanker's factory, which deploys the token and its trading pool in one transaction.</p>
+<div class="steps">
+<div class="step"><i>🤖</i><h3>Chat, not forms</h3><p>One sentence like <b>Launch Moon Cat $MOON</b> is the whole input. The bot understands name, ticker and tax.</p></div>
+<div class="step"><i>⚙️</i><h3>Backed by Clanker</h3><p>Launches run through Clanker on Base: 1B supply, ETH pair, liquidity created at launch. Just Clank is the friendly front door.</p></div>
+<div class="step"><i>💸</i><h3>80% fees to your wallet</h3><p>The wallet you enter becomes creator and earns <b>80% of the creator fees</b> from the trading tax you set (1–10%). The other <b>20%</b> goes to the Just Clank platform wallet — automatically, on every launch.</p></div>
+</div></section>
+
+<section id="how"><h2>How it works</h2><p class="lead">No forms, no contract code. One sentence is enough.</p>
+<div class="steps">
+<div class="step"><i>💬</i><h3>1. Type it + logo</h3><p>Write <b>Launch Moon Cat $MOON tax 2%</b> in the bot and upload your token logo (optional). Name, ticker and tax are read from your message.</p></div>
+<div class="step"><i>🧾</i><h3>2. Review the card</h3><p>Just Clank shows your logo, name, ticker, chain, tax, supply and fee wallet. Nothing is sent yet.</p></div>
+<div class="step"><i>🚀</i><h3>3. Confirm launch</h3><p>Confirm and the launch is simulated first, then sent through Clanker on Base. Creator fees split automatically: 80% your wallet · 20% Just Clank platform.</p></div>
+</div></section>
+
+<section id="bot">
+<div class="bot-head"><img src="assets/logo.png" alt="Just Clank bot"><div><b style="font-size:20px">Just Clank Bot</b><div class="tag">Online · replies instantly</div></div></div>
+<div id="chat"><div class="msg bot">Hey, I'm Just Clank 🤖
+Tell me what to launch. Example:
+<b>Launch Moon Cat $MOON tax 2%</b>
+You can also upload your token logo below — it shows on the confirmation card and launches with your token.
+Defaults: Base · 1B supply · 1% buy / 1% sell tax · ETH pair · no dev buy.
+Fee split: creator 80% · Just Clank platform 20%.</div></div>
+<div class="examples"><button data-ex="Launch Moon Cat $MOON">Moon Cat $MOON</button><button data-ex="Launch Rocket Frog $RFROG tax 3%">Rocket Frog $RFROG · 3%</button><button data-ex="Launch Just Clank $CLANK tax 2%">Just Clank $CLANK · 2%</button></div>
+<form id="f"><input id="wallet" placeholder="Your Base wallet (creator · 80% of creator fees) 0x…" autocomplete="off">
+<div class="upload" id="drop"><label for="logo">🖼 Upload token logo</label><input id="logo" type="file" accept="image/png,image/jpeg,image/webp,image/gif" hidden><img id="logoPrev" alt="Token logo preview"><div class="meta" id="logoMeta">Optional — PNG, JPG, WebP or GIF.<br>Auto-resized to 500×500 · or paste / drop the image here</div><button type="button" id="logoClear">Remove</button></div>
+<div class="line"><input id="prompt" placeholder="Launch Moon Cat $MOON tax 2%" autocomplete="off"><button>Send</button></div>
+<div class="hint">Relayer pays gas only when enabled by the operator. Never paste a private key or seed phrase — Just Clank will never ask.</div></form>
+</section>
+
+<section id="guide"><h2>How to use Just Clank</h2><p class="lead">Four steps, under a minute.</p>
+<div class="steps">
+<div class="step"><i>1️⃣</i><h3>Enter your wallet</h3><p>Paste your Base wallet (0x…) in the bot. This wallet becomes the token creator and receives 80% of the creator fees. Never paste a private key.</p></div>
+<div class="step"><i>2️⃣</i><h3>Type + upload logo</h3><p>Write <b>Launch + Name + $TICKER + tax</b> and tap <b>Upload token logo</b> (PNG, JPG, WebP or GIF — resized to 500×500 for you). Tax and logo are optional.</p></div>
+<div class="step"><i>3️⃣</i><h3>Check the card</h3><p>The bot replies with a card: your logo, name, ticker, Base · ETH pair, tax, 1B supply. Wrong logo or name? Change it and send again.</p></div>
+<div class="step"><i>4️⃣</i><h3>Confirm launch</h3><p>Tap <b>Confirm launch</b>. The launch is simulated first; if it passes and the relayer is enabled, your token goes live on Clanker and the bot replies with the token and transaction link.</p></div>
+</div>
+<h2 style="font-size:24px">Example commands</h2><p class="lead">
+<b style="color:#fff">Launch Moon Cat $MOON</b> — default 1% tax<br>
+<b style="color:#fff">Launch Rocket Frog $RFROG tax 3%</b> — 3% buy / 3% sell tax<br>
+<b style="color:#fff">Launch Just Clank $CLANK tax 2%</b> — 2% tax, our own token</p></section>
+
+<section id="faq"><h2>FAQ</h2>
+<div class="steps">
+<div class="step"><h3>Do I need ETH for gas?</h3><p>When the operator's relayer is enabled, it pays the launch gas for you. In preview mode the bot only simulates and sends nothing.</p></div>
+<div class="step"><h3>Where do creator fees go?</h3><p>Split automatically at launch: <b>80%</b> to the creator wallet you entered, <b>20%</b> to the Just Clank platform wallet <span style="word-break:break-all">0xe748b77baf396fbda20816de8bf9b303baad6630</span>. The split applies to the creator share of the tax, after Clanker's own protocol fee.</p></div>
+<div class="step"><h3>Can I change tax later?</h3><p>No — tax is set at launch, so pick it in your message (1–10%) and check the confirmation card before confirming.</p></div>
+<div class="step"><h3>Can I upload a token logo?</h3><p>Yes — tap <b>Upload token logo</b> in the bot, or paste / drop the image. PNG, JPG, WebP or GIF; it is resized to 500×500, pinned to IPFS at launch, and set as your token image on Clanker.</p></div>
+</div></section>
+
+<section id="safety"><h2>Safety first</h2><p class="lead">Your wallet stays yours. Just Clank never asks for a private key or seed phrase, simulates before sending, and the fee split is shown on the confirmation card before you confirm: creator 80% · Just Clank platform 20%.</p></section>
+</main>
+<footer><img src="assets/logo.png" alt=""><b style="color:#fff">Just Clank</b><span>$CLANK · Chat. Clank. Launch. · Powered by Clanker on Base</span></footer>
+<script>
+const chat=document.getElementById('chat'),promptEl=document.getElementById('prompt'),walletEl=document.getElementById('wallet');
+const logoEl=document.getElementById('logo'),logoPrev=document.getElementById('logoPrev'),logoMeta=document.getElementById('logoMeta'),logoClear=document.getElementById('logoClear'),dropEl=document.getElementById('drop');
+try{walletEl.value=localStorage.getItem('jc-wallet')||''}catch(e){}
+function add(text,cls){const d=document.createElement('div');d.className='msg '+cls;d.innerHTML=text;chat.appendChild(d);chat.scrollTop=chat.scrollHeight;return d}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+let logoDataUrl='',logoName='';
+function readDataUrl(file){return new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=rej;r.readAsDataURL(file)})}
+function loadImage(file){return new Promise((res,rej)=>{const url=URL.createObjectURL(file),img=new Image();img.onload=()=>{URL.revokeObjectURL(url);res(img)};img.onerror=e=>{URL.revokeObjectURL(url);rej(e)};img.src=url})}
+async function setLogo(file){if(!file)return;
+if(!/^image\/(png|jpeg|webp|gif)$/.test(file.type))return add('Logo must be a PNG, JPG, WebP or GIF image.','bot');
+if(file.size>4*1024*1024)return add('That logo file is too big — max 4 MB before resize.','bot');
+try{
+if(file.type==='image/gif'){if(file.size>1000000)return add('GIF logos must be under 1 MB so the animation is kept.','bot');logoDataUrl=await readDataUrl(file)}
+else{const img=await loadImage(file),c=document.createElement('canvas');c.width=c.height=500;const x=c.getContext('2d');
+const s=Math.max(500/img.width,500/img.height),w=img.width*s,h=img.height*s;x.drawImage(img,(500-w)/2,(500-h)/2,w,h);
+logoDataUrl=c.toDataURL('image/png');
+if(logoDataUrl.length>1350000){const c2=document.createElement('canvas');c2.width=c2.height=500;const x2=c2.getContext('2d');x2.fillStyle='#fff';x2.fillRect(0,0,500,500);x2.drawImage(c,0,0);logoDataUrl=c2.toDataURL('image/jpeg',.88)}}
+logoName=file.name||'token-logo';logoPrev.src=logoDataUrl;logoPrev.style.display='block';logoClear.style.display='block';
+logoMeta.innerHTML='<b style="color:#fff">'+esc(logoName)+'</b><br>Ready · 500×500 · launches with your token';
+if(pending)add('Logo updated 🖼 Send your launch message again so the confirmation card shows the new logo.','bot');
+}catch(e){add('⚠️ Could not read that image. Try a PNG or JPG logo.','bot')}}
+logoEl.onchange=()=>setLogo(logoEl.files[0]);
+logoClear.onclick=()=>{logoDataUrl='';logoName='';logoEl.value='';logoPrev.removeAttribute('src');logoPrev.style.display='none';logoClear.style.display='none';
+logoMeta.innerHTML='Optional — PNG, JPG, WebP or GIF.<br>Auto-resized to 500×500 · or paste / drop the image here'};
+['dragenter','dragover'].forEach(ev=>dropEl.addEventListener(ev,e=>{e.preventDefault();dropEl.classList.add('drag')}));
+['dragleave','drop'].forEach(ev=>dropEl.addEventListener(ev,e=>{e.preventDefault();dropEl.classList.remove('drag')}));
+dropEl.addEventListener('drop',e=>setLogo(e.dataTransfer.files[0]));
+document.getElementById('f').addEventListener('paste',e=>{const f=[...(e.clipboardData?.files||[])].find(f=>f.type.startsWith('image/'));if(f)setLogo(f)});
+function parse(t){let tax=1;const tm=t.match(/tax\s*([0-9]+(?:\.[0-9]+)?)\s*%/i);if(tm)tax=parseFloat(tm[1]);
+const sm=t.match(/\$([A-Za-z0-9]{2,10})/);let name=t.replace(/^(launch|create|deploy|make)\s+/i,'').replace(/\$[A-Za-z0-9]+/,'').replace(/tax\s*[0-9.]+\s*%/i,'').trim();
+const symbol=sm?sm[1].toUpperCase():name.replace(/[^A-Za-z0-9]/g,'').slice(0,10).toUpperCase();return{name,symbol,tax}}
+let pending=null;
+document.querySelectorAll('[data-ex]').forEach(b=>b.onclick=()=>{promptEl.value=b.dataset.ex;promptEl.focus()});
+document.getElementById('f').onsubmit=e=>{e.preventDefault();const t=promptEl.value.trim();if(!t)return;add(esc(t),'me');promptEl.value='';
+const p=parse(t);if(!p.name||!p.symbol)return add('Give me a name and ticker, e.g. <b>Launch Moon Cat $MOON</b>','bot');
+if(p.tax<1||p.tax>10)return add('Tax must be between 1% and 10%.','bot');
+pending={...p,...(logoDataUrl?{imageBase64:logoDataUrl}:{})};
+const logoRow=logoDataUrl?`<div class="row"><span>Logo</span><span class="card-logo"><img src="${logoDataUrl}" alt="Token logo">${esc(logoName||'Uploaded logo')}</span></div>`
+:'<div class="row"><span>Logo</span><span>None — upload above to add one</span></div>';
+const d=add(`<div class="card"><b>Ready to clank?</b>${logoRow}
+<div class="row"><span>Name</span><span>${esc(p.name)}</span></div><div class="row"><span>Ticker</span><span>$${esc(p.symbol)}</span></div>
+<div class="row"><span>Chain / pair</span><span>Base · ETH</span></div><div class="row"><span>Tax</span><span>${p.tax}% buy / ${p.tax}% sell</span></div>
+<div class="row"><span>Supply</span><span>1,000,000,000</span></div><div class="row"><span>Fee split</span><span>Creator 80% · Just Clank 20%</span></div>
+<div class="row"><span>Platform wallet</span><span title="0xe748b77baf396fbda20816de8bf9b303baad6630">0xe748…6630</span></div>
+<button id="go">Confirm launch</button></div>`,'bot');
+d.querySelector('#go').onclick=launch};
+async function launch(){const wallet=walletEl.value.trim();if(!/^0x[0-9a-fA-F]{40}$/.test(wallet))return add('Paste your Base wallet (0x…) in the wallet field first — that wallet becomes creator and receives 80% of the creator fees (20% goes to the Just Clank platform).','bot');
+try{localStorage.setItem('jc-wallet',wallet)}catch(e){}const wait=add('Clanking… simulating through Clanker first.','bot');
+try{const r=await fetch('/api/launch',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({...pending,creator:wallet})});
+const j=await r.json();wait.remove();
+if(j.txHash)add(`🚀 <b>Launched!</b>\nToken: ${j.token||'confirming…'}${j.image?'\nLogo: '+esc(j.image):''}\nTx: <a target="_blank" href="https://basescan.org/tx/${j.txHash}">${j.txHash}</a>`,'bot');
+else if(j.simulated)add(`✅ Simulation passed for <b>${esc(pending.name)} $${esc(pending.symbol)}</b>${pending.imageBase64?' with your uploaded logo 🖼':''}.\n${esc(j.message||'')}`,'bot');
+else add('⚠️ '+(j.message||j.error||'Launch failed. Nothing was sent.'),'bot');
+}catch(e){wait.remove();add('⚠️ Backend not connected in this preview. Nothing was sent.','bot')}}
+</script></body></html>
