@@ -290,7 +290,7 @@ export default async function handler(req, res) {
     buyFee: tax, sellFee: tax,
     // Fee split: platform (integrator) 20% of creator share, creator 80%.
     integrator: { address: PLATFORM_WALLET, share: PLATFORM_FEE_SHARE },
-    metadata: { description: `${name} — launched by @${handle} by chat with Just Clank, powered by Clanker on Base.`, socialMediaUrls: [{ platform: 'twitter', url: `https://x.com/${handle}` }] },
+    metadata: { description: `Launched by @${handle} by chat with Just Clank, powered by Clanker on Base.`, socialMediaUrls: [{ platform: 'twitter', url: `https://x.com/${handle}` }] },
     context: { interface: 'Just Clank' },
   };
 
