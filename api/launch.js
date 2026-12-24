@@ -321,7 +321,7 @@ export default async function handler(req, res) {
     // Creator identity: platform+id make Clanker display Creator as the
     // user's @username (like its own bot), not the relayer wallet.
     context: resolved.twitterId
-      ? { interface: 'Just Clank', platform: 'twitter', messageId: 'https://www.justclank.xyz/#bot', id: resolved.twitterId }
+      ? { interface: 'Just Clank', platform: 'twitter', messageId: 'https://www.justclank.xyz/#bot', id: resolved.twitterId, username: '@' + handle }
       : { interface: 'Just Clank' },
   };
 
