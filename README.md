@@ -1,6 +1,6 @@
 # Just Clank — $CLANK
 
-Live: https://justclank.vercel.app/
+Live: https://www.justclank.xyz/
 X: https://x.com/justclankbot (@justclankbot)
 
 Official token **Just Clank $CLANK — SOON, not launched yet.** No official
