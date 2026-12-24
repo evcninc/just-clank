@@ -2,7 +2,7 @@
 <title>Just Clank — Chat. Clank. Launch.</title><meta name="description" content="Just Clank $CLANK: launch a token on Base through Clanker by chat. Type a name, confirm, done.">
 <link rel="canonical" href="https://justclank.vercel.app/">
 <meta property="og:type" content="website"><meta property="og:site_name" content="Just Clank"><meta property="og:title" content="Just Clank — Chat. Clank. Launch."><meta property="og:description" content="Just Clank $CLANK: launch a token on Base through Clanker by chat. Type a name, confirm, done."><meta property="og:url" content="https://justclank.vercel.app/"><meta property="og:image" content="https://justclank.vercel.app/assets/logo.png">
-<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Just Clank — Chat. Clank. Launch."><meta name="twitter:description" content="Just Clank $CLANK: launch a token on Base through Clanker by chat. Type a name, confirm, done."><meta name="twitter:image" content="https://justclank.vercel.app/assets/logo.png">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:site" content="@justclankbot"><meta name="twitter:title" content="Just Clank — Chat. Clank. Launch."><meta name="twitter:description" content="Just Clank $CLANK: launch a token on Base through Clanker by chat. Type a name, confirm, done."><meta name="twitter:image" content="https://justclank.vercel.app/assets/logo.png">
 <link rel="icon" href="assets/logo.png"><style>
 *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;font-family:Inter,system-ui,-apple-system,sans-serif;background:#0b0618;color:#f2efff}
 a{color:#c4a6ff}header{display:flex;align-items:center;gap:12px;padding:14px 22px;border-bottom:1px solid #2a1b4d;position:sticky;top:0;background:#0b0618ee;backdrop-filter:blur(8px);z-index:5}
@@ -53,15 +53,21 @@ footer img{width:34px;height:34px;border-radius:9px;background:#fff;object-fit:c
 .robot-wrap .eye-r{left:61.9%;top:36.1%;width:11.6%;height:15.1%;rotate:-4deg}
 header img,.bot-head img,footer img{animation:jc-wiggle 3.6s ease-in-out infinite;transform-origin:50% 85%}
 @media(prefers-reduced-motion:reduce){.hero-logo,header img,.bot-head img,footer img,.robot-wrap .eye{animation:none}}
+.token-soon{display:grid;grid-template-columns:auto 1fr auto;gap:22px;align-items:center;background:linear-gradient(135deg,#1d0f42,#120826);border:1px solid #7c3aed;border-radius:24px;padding:26px;margin:0 0 56px;box-shadow:0 18px 50px #7c3aed33}
+.token-soon img{width:104px;height:104px;border-radius:22px;background:#fff;object-fit:cover}
+.token-soon h2{margin:6px 0}.token-soon p{color:#c9bdf2;line-height:1.6;margin:0}
+.soon-badge{display:inline-block;background:#f59e0b;color:#1a1000;font-weight:900;letter-spacing:.12em;padding:7px 14px;border-radius:99px;font-size:13px}
+.token-meta{text-align:right;color:#b8a6ea;line-height:1.7}.token-meta b{color:#fff;font-size:22px;display:block}
+@media(max-width:760px){.token-soon{grid-template-columns:1fr;text-align:center}.token-soon img{margin:0 auto}.token-meta{text-align:center}}
 </style></head><body>
 <header><img src="assets/logo.png" alt="Just Clank logo"><div><b>Just Clank</b><div class="tag">$CLANK · powered by Clanker on Base</div></div>
-<nav><a href="#about">About</a><a href="#how">How it works</a><a href="#bot">Bot</a><a href="#faq">FAQ</a><a class="cta" href="#bot">Launch a token</a></nav></header>
+<nav><a href="#token">$CLANK</a><a href="#about">About</a><a href="#how">How it works</a><a href="#bot">Bot</a><a href="#faq">FAQ</a><a href="https://x.com/justclankbot" target="_blank" rel="noopener">X @justclankbot</a><a class="cta" href="#bot">Launch a token</a></nav></header>
 <main>
 <section class="hero"><div>
 <span class="pill">🤖 Chat-to-launch · Base · Clanker</span>
 <h1>Chat. Clank.<br><span>Launch.</span></h1>
 <p class="sub">Type a token name in the bot below. Just Clank prepares the launch through Clanker — you review the card and confirm before anything is sent.</p>
-<div class="btns"><a class="btn" href="#bot">Try the bot</a><a class="btn ghost" href="#how">How it works</a></div>
+<div class="btns"><a class="btn" href="#bot">Try the bot</a><a class="btn ghost" href="#how">How it works</a><a class="btn ghost" href="https://x.com/justclankbot" target="_blank" rel="noopener">Follow on X</a></div>
 </div><div class="hero-logo"><div class="robot-wrap"><img src="assets/logo.png" alt="Just Clank robot logo"><span class="eye eye-l"></span><span class="eye eye-r"></span></div></div></section>
 
 <section class="stats">
@@ -70,6 +76,12 @@ header img,.bot-head img,footer img{animation:jc-wiggle 3.6s ease-in-out infinit
 <div class="stat"><b>1–10%</b><span>Buy / sell tax</span></div>
 <div class="stat"><b>ETH</b><span>Trading pair</span></div>
 </section>
+
+<section id="token" class="token-soon"><img src="assets/logo.png" alt="Just Clank token logo"><div>
+<span class="soon-badge">SOON</span>
+<h2>Our token: Just Clank $CLANK</h2>
+<p>The official Just Clank token <b style="color:#fff">$CLANK</b> has <b style="color:#fff">not launched yet</b>. There is no official contract address yet — any token claiming to be $CLANK before our announcement is not ours. The official launch will be announced here and on <a href="https://x.com/justclankbot" target="_blank" rel="noopener">X @justclankbot</a> first.</p>
+</div><div class="token-meta"><b>$CLANK</b>Status: Soon<br>Contract: To be announced<br>Network: Base</div></section>
 
 <section id="about"><h2>What is Just Clank?</h2>
 <p class="lead" style="font-size:17px;line-height:1.65">Just Clank is a chat bot that launches tokens on <b style="color:#fff">Base</b> through <b style="color:#fff">Clanker</b>. Instead of filling long forms or writing contract code, you just tell the bot a token name and ticker in one sentence. Just Clank reads your message, prepares the launch with safe defaults, shows you a confirmation card, and — only after you confirm — sends it through Clanker's factory, which deploys the token and its trading pool in one transaction.</p>
@@ -95,7 +107,7 @@ You can also upload your token logo below — it shows on the confirmation card 
 Defaults: Base · 1B supply · 1% buy / 1% sell tax · ETH pair · no dev buy.
 Fee split: creator 80% · Just Clank platform 20%.
 Paste your X username below — no wallet connect. Limit: 2 launches/day per X username.</div></div>
-<div class="examples"><button data-ex="Launch Moon Cat $MOON">Moon Cat $MOON</button><button data-ex="Launch Rocket Frog $RFROG tax 3%">Rocket Frog $RFROG · 3%</button><button data-ex="Launch Just Clank $CLANK tax 2%">Just Clank $CLANK · 2%</button></div>
+<div class="examples"><button data-ex="Launch Moon Cat $MOON">Moon Cat $MOON</button><button data-ex="Launch Rocket Frog $RFROG tax 3%">Rocket Frog $RFROG · 3%</button></div>
 <form id="f"><input id="xuser" placeholder="Your X username (e.g. @yourhandle) — creator wallet auto-found" autocomplete="off">
 <div class="upload" id="drop"><label for="logo">🖼 Upload token logo</label><input id="logo" type="file" accept="image/png,image/jpeg,image/webp,image/gif" hidden><img id="logoPrev" alt="Token logo preview"><div class="meta" id="logoMeta">Optional — PNG, JPG, WebP or GIF.<br>Auto-resized to 500×500 · or paste / drop the image here</div><button type="button" id="logoClear">Remove</button></div>
 <div class="line"><input id="prompt" placeholder="Launch Moon Cat $MOON tax 2%" autocomplete="off"><button>Send</button></div>
@@ -111,8 +123,7 @@ Paste your X username below — no wallet connect. Limit: 2 launches/day per X u
 </div>
 <h2 style="font-size:24px">Example commands</h2><p class="lead">
 <b style="color:#fff">Launch Moon Cat $MOON</b> — default 1% tax<br>
-<b style="color:#fff">Launch Rocket Frog $RFROG tax 3%</b> — 3% buy / 3% sell tax<br>
-<b style="color:#fff">Launch Just Clank $CLANK tax 2%</b> — 2% tax, our own token</p></section>
+<b style="color:#fff">Launch Rocket Frog $RFROG tax 3%</b> — 3% buy / 3% sell tax</p></section>
 
 <section id="faq"><h2>FAQ</h2>
 <div class="steps">
@@ -124,7 +135,7 @@ Paste your X username below — no wallet connect. Limit: 2 launches/day per X u
 
 <section id="safety"><h2>Safety first</h2><p class="lead">No wallet connect needed. Just Clank never asks for a private key or seed phrase, simulates before sending, and the fee split is shown on the confirmation card before you confirm: creator 80% · Just Clank platform 20%.</p></section>
 </main>
-<footer><img src="assets/logo.png" alt=""><b style="color:#fff">Just Clank</b><span>$CLANK · Chat. Clank. Launch. · Powered by Clanker on Base</span></footer>
+<footer><img src="assets/logo.png" alt=""><b style="color:#fff">Just Clank</b><span>$CLANK coming soon — not launched yet · Chat. Clank. Launch. · Powered by Clanker on Base</span><a href="https://x.com/justclankbot" target="_blank" rel="noopener">X @justclankbot</a></footer>
 <script>
 const chat=document.getElementById('chat'),promptEl=document.getElementById('prompt'),xEl=document.getElementById('xuser');
 const logoEl=document.getElementById('logo'),logoPrev=document.getElementById('logoPrev'),logoMeta=document.getElementById('logoMeta'),logoClear=document.getElementById('logoClear'),dropEl=document.getElementById('drop');
