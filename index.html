@@ -199,7 +199,7 @@ Paste your X username below — no wallet connect here. ⚠️ Your X must be co
 </section>
 
 <section id="market" class="page" data-page="market">
-<div class="market-head"><div><h2>Market</h2><p class="lead" style="margin:0">Tokens launched through Just Clank. Top = highest 24h volume.</p></div><button type="button" id="marketRefresh">↻ Refresh</button></div><div class="market-tabs"><button type="button" id="tabTop">🔥 Top</button><button type="button" id="tabNew" class="sel">🆕 New</button></div>
+<div class="market-head"><div><h2>Market</h2><p class="lead" style="margin:0">Top 10 on Clanker by 24h volume · New = latest Just Clank launches.</p></div><button type="button" id="marketRefresh">↻ Refresh</button></div><div class="market-tabs"><button type="button" id="tabTop" class="sel">🔥 Top 10 Clanker</button><button type="button" id="tabNew">🆕 New</button></div>
 <div id="marketGrid" style="margin-top:20px"><div class="market-empty">Loading launch history…</div></div>
 </section>
 
@@ -295,20 +295,19 @@ else add('⚠️ '+(j.message||j.error||'Launch failed. Nothing was sent.'),'bot
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function ago(ts){var s=Math.max(0,(Date.now()-ts)/1000);if(s<60)return'just now';if(s<3600)return Math.floor(s/60)+'m ago';if(s<86400)return Math.floor(s/3600)+'h ago';return Math.floor(s/86400)+'d ago'}
 function imgSrc(x){if(!x)return'assets/logo.png';if(x.indexOf('ipfs://')===0)return'https://clankerworld.mypinata.cloud/ipfs/'+x.slice(7);return x}
-var marketList=[],marketTab='new';
+var marketList=[],marketTop=[],marketTab='top';
 function fmtUsd(v){if(v==null||!isFinite(v))return'—';if(v>=1e6)return'$'+(v/1e6).toFixed(2)+'M';if(v>=1e3)return'$'+(v/1e3).toFixed(1)+'K';return'$'+Number(v).toFixed(2)}
-function renderMarket(){var list=marketList.slice();
-if(marketTab==='top')list.sort(function(a,b){return (b.volume24h==null?-1:b.volume24h)-(a.volume24h==null?-1:a.volume24h)});
-else list.sort(function(a,b){return (b.ts||0)-(a.ts||0)});
-if(!list.length){grid.innerHTML='<div class="market-empty">No launches recorded yet.<br>Be the first — launch a token from the Bot menu and it will appear here.</div>';return}
+function renderMarket(){var list=(marketTab==='top'?marketTop:marketList).slice();
+if(marketTab!=='top')list.sort(function(a,b){return (b.ts||0)-(a.ts||0)});
+if(!list.length){grid.innerHTML='<div class="market-empty">'+(marketTab==='top'?'Top Clanker tokens are temporarily unavailable.':'No launches recorded yet.<br>Be the first — launch a token from the Bot menu and it will appear here.')+'</div>';return}
 grid.innerHTML='<div class="market-grid">'+list.map(function(t,i){
 var trade='https://clanker.world/clanker/'+encodeURIComponent(t.token);
 return '<div class="mkt"><div class="mkt-top"><img src="'+esc(imgSrc(t.image))+'" alt="" onerror="this.src=\'assets/logo.png\'"><div><b>'+esc(t.name)+'</b><br><span class="sym">$'+esc(t.symbol)+'</span></div>'+(marketTab==='top'?'<span class="rank">#'+(i+1)+'</span>':'')+'</div>'
-+'<div class="by">Launched by '+(t.handle?'<a target="_blank" rel="noopener" href="https://x.com/'+encodeURIComponent(t.handle)+'">@'+esc(t.handle)+'</a>':'—')+' · '+ago(t.ts)+(t.tax?' · tax '+esc(t.tax)+'%':'')+'</div>'
++(marketTab==='top'?'<div class="by">Market cap '+fmtUsd(t.mcapUsd)+(t.priceChange24h!=null?' · '+(t.priceChange24h>=0?'+':'')+Number(t.priceChange24h).toFixed(1)+'% 24h':'')+'</div>':'<div class="by">Launched by '+(t.handle?'<a target="_blank" rel="noopener" href="https://x.com/'+encodeURIComponent(t.handle)+'">@'+esc(t.handle)+'</a>':'—')+' · '+ago(t.ts)+(t.tax?' · tax '+esc(t.tax)+'%':'')+'</div>')
 +'<div class="vol"><span>Volume 24h</span><b>'+fmtUsd(t.volume24h)+'</b></div>'
 +'<div class="ca">'+esc(t.token)+'</div>'
 +'<a class="trade" target="_blank" rel="noopener" href="'+trade+'">Trade on Clanker</a></div>'}).join('')+'</div>';}
-window.loadMarket=function(){fetch('/api/market').then(function(r){return r.json()}).then(function(j){marketList=(j&&j.launches)||[];renderMarket()}).catch(function(){grid.innerHTML='<div class="market-empty">Market history is temporarily unavailable.</div>'})};
+window.loadMarket=function(){fetch('/api/market').then(function(r){return r.json()}).then(function(j){marketList=(j&&j.launches)||[];marketTop=(j&&j.top)||[];renderMarket()}).catch(function(){grid.innerHTML='<div class="market-empty">Market history is temporarily unavailable.</div>'})};
 function setTab(tab){marketTab=tab;document.getElementById('tabTop').className=tab==='top'?'sel':'';document.getElementById('tabNew').className=tab==='new'?'sel':'';renderMarket()}
 document.getElementById('tabTop').onclick=function(){setTab('top')};document.getElementById('tabNew').onclick=function(){setTab('new')};
 document.getElementById('marketRefresh').onclick=loadMarket;loadMarket();})();
