@@ -121,6 +121,13 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--violet2);outline-of
 .token-soon{background:linear-gradient(135deg,#22104c,#120826 62%);border-color:rgba(157,107,255,.65);box-shadow:0 26px 70px rgba(76,29,149,.42)}
 .token-soon img{box-shadow:0 16px 38px rgba(0,0,0,.4)}
 .soon-badge{background:linear-gradient(135deg,#fbbf24,#f59e0b);box-shadow:0 8px 20px rgba(245,158,11,.35)}
+.live-badge{display:inline-block;background:linear-gradient(135deg,#22c55e,#16a34a);color:#fff;font-weight:900;letter-spacing:.12em;padding:7px 14px;border-radius:99px;font-size:13px;box-shadow:0 8px 20px rgba(34,197,94,.35)}
+.ca-box{margin-top:16px;background:rgba(10,5,24,.72);border:1px solid #4c2d8f;border-radius:14px;padding:14px 16px}
+.ca-box .ca-label{color:#a794e0;font-size:12px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;margin-bottom:6px}
+.ca-box code{display:block;color:#fff;font-size:14.5px;word-break:break-all;line-height:1.5}
+.ca-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+.ca-actions button,.ca-actions a{border:0;border-radius:11px;padding:11px 18px;font-weight:800;font-size:14px;cursor:pointer;text-decoration:none;color:#fff;background:linear-gradient(135deg,#8b4cf5,#6d28d9);box-shadow:0 8px 22px rgba(124,58,237,.38)}
+.ca-actions a{background:rgba(23,14,51,.85);border:1px solid #4a2f8c;box-shadow:none}
 .mkt{transition:transform .18s,border-color .18s}.mkt:hover{transform:translateY(-3px);border-color:var(--line2)}
 .mkt .trade{background:linear-gradient(135deg,#8b4cf5,#6d28d9);transition:filter .15s}.mkt .trade:hover{background:linear-gradient(135deg,#8b4cf5,#6d28d9);filter:brightness(1.12)}
 .market-empty{background:rgba(18,8,38,.7)}
@@ -155,16 +162,16 @@ footer a{font-weight:650;text-decoration:none}footer a:hover{text-decoration:und
 <section class="tiles">
 <a class="tile" href="#bot"><b>🤖 Bot</b><span>Launch a token by chat</span></a>
 <a class="tile" href="#market"><b>📈 Market</b><span>Tokens launched here</span></a>
-<a class="tile" href="#token"><b>🪙 $JCLANK</b><span>Our token — soon</span></a>
+<a class="tile" href="#token"><b>🪙 $JCLANK</b><span>Our token — live on Clanker</span></a>
 <a class="tile" href="#guide"><b>🧭 Guide</b><span>How to launch, step by step</span></a>
 </section>
 </div>
 
 <section id="token" class="token-soon page" data-page="token"><img src="assets/logo.png" alt="Just Clank token logo"><div>
-<span class="soon-badge">SOON</span>
+<span class="live-badge">● LIVE ON CLANKER</span>
 <h2>Our token: Just Clank $JCLANK</h2>
-<p>The official Just Clank token <b style="color:#fff">$JCLANK</b> has <b style="color:#fff">not launched yet</b>. There is no official contract address yet — any token claiming to be $JCLANK before our announcement is not ours. The official launch will be announced here and on <a href="https://x.com/justclankbot" target="_blank" rel="noopener">X @justclankbot</a> first.</p>
-</div><div class="token-meta"><b>$JCLANK</b>Status: Soon<br>Contract: To be announced<br>Network: Base</div></section>
+<p>The official Just Clank token <b style="color:#fff">$JCLANK</b> is now live on <b style="color:#fff">Clanker</b> (Base). Always verify the contract address below before trading — any other $JCLANK contract is not ours. Updates on <a href="https://x.com/justclankbot" target="_blank" rel="noopener">X @justclankbot</a>.</p><div class="ca-box"><div class="ca-label">Official contract address · Base</div><code>0xfBca9f666652D2e25dd36909D1029441A827cccc</code><div class="ca-actions"><button type="button" onclick="navigator.clipboard&&navigator.clipboard.writeText('0xfBca9f666652D2e25dd36909D1029441A827cccc');this.textContent='Copied ✓';setTimeout(()=>this.textContent='Copy CA',1600)">Copy CA</button><a href="https://clanker.world/clanker/0xfBca9f666652D2e25dd36909D1029441A827cccc" target="_blank" rel="noopener">Trade on Clanker ↗</a></div></div>
+</div><div class="token-meta"><b>$JCLANK</b>Status: Live<br>Network: Base<br>Market: Clanker</div></section>
 
 <section id="about" class="page" data-page="about"><h2>What is Just Clank?</h2>
 <p class="lead" style="font-size:17px;line-height:1.65">Just Clank is a chat bot that launches tokens on <b style="color:#fff">Base</b> through <b style="color:#fff">Clanker</b>. Instead of filling long forms or writing contract code, you just tell the bot a token name and ticker in one sentence. Just Clank reads your message, prepares the launch with safe defaults, shows you a confirmation card, and — only after you confirm — sends it through Clanker's factory, which deploys the token and its trading pool in one transaction.</p>
@@ -226,7 +233,7 @@ Paste your X username below — no wallet connect here. ⚠️ Your X must be co
 
 <section id="safety" class="page" data-page="faq"><h2>Safety first</h2><p class="lead">No wallet connect needed. Just Clank never asks for a private key or seed phrase, simulates before sending, and the fee split is shown on the confirmation card before you confirm: creator 80% · Just Clank platform 20%.</p></section>
 </main>
-<footer><img src="assets/logo.png" alt=""><b style="color:#fff">Just Clank</b><span>$JCLANK coming soon — not launched yet · Chat. Clank. Launch. · Powered by Clanker on Base</span><a href="https://x.com/justclankbot" target="_blank" rel="noopener">X @justclankbot</a></footer>
+<footer><img src="assets/logo.png" alt=""><b style="color:#fff">Just Clank</b><span>$JCLANK live on Clanker · CA 0xfBca9f666652D2e25dd36909D1029441A827cccc · Chat. Clank. Launch. · Powered by Clanker on Base</span><a href="https://x.com/justclankbot" target="_blank" rel="noopener">X @justclankbot</a></footer>
 <script>
 const chat=document.getElementById('chat'),promptEl=document.getElementById('prompt'),xEl=document.getElementById('xuser');
 const logoEl=document.getElementById('logo'),logoPrev=document.getElementById('logoPrev'),logoMeta=document.getElementById('logoMeta'),logoClear=document.getElementById('logoClear'),dropEl=document.getElementById('drop');
