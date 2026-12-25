@@ -3,9 +3,10 @@
 Live: https://www.justclank.xyz/
 X: https://x.com/justclankbot (@justclankbot)
 
-Official token **Just Clank $JCLANK — SOON, not launched yet.** No official
-contract address yet; any $JCLANK claiming otherwise before the announcement
-on the site / X is not ours.
+Official token **Just Clank $JCLANK — live on Clanker (Base).**
+Official contract address: `0xfBca9f666652D2e25dd36909D1029441A827cccc`
+Trade: https://clanker.world/clanker/0xfBca9f666652D2e25dd36909D1029441A827cccc
+Any other $JCLANK contract is not ours — always verify the CA above.
 
 Chat-to-launch bot backed by Clanker (v5) on Base, like clanker.world/chat:
 type `Launch Moon Cat $MOON tax 2%`, confirm, done.
