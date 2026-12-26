@@ -14,6 +14,7 @@ type `Launch Moon Cat $MOON tax 2%`, confirm, done.
 - Frontend: `index.html` (static chat UI, parser, confirm card, token logo
   upload — PNG/JPG/WebP/GIF, paste or drag & drop, resized to 500×500 in
   the browser and shown on the confirmation card)
+- Frontend polish: professional product layout with clear launch safeguards, labeled Bot fields, live Market panel, official $JCLANK token surface, and structured footer. Functionality and launch flow are unchanged.
 - Backend relayer: `api/launch.js` (Vercel serverless, `clanker-sdk/v5` + viem;
   validates the uploaded logo server-side and pins it to IPFS via Pinata at
   live launch, then passes `image: ipfs://…` to Clanker)
